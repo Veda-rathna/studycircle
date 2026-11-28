@@ -4,44 +4,44 @@
 
 @layer base {
   :root {
-    --background: 210 25% 98%;
-    --foreground: 222 35% 12%;
+    --background: 40 20% 98%;
+    --foreground: 222 30% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 222 35% 12%;
+    --card-foreground: 222 30% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 35% 12%;
-    --primary: 217 91% 53%;
+    --popover-foreground: 222 30% 11%;
+    --primary: 217 85% 48%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 214 22% 94%;
-    --secondary-foreground: 222 25% 24%;
-    --muted: 214 22% 95%;
-    --muted-foreground: 215 16% 45%;
-    --accent: 214 95% 94%;
-    --accent-foreground: 217 91% 42%;
-    --destructive: 348 80% 50%;
+    --secondary: 220 14% 94%;
+    --secondary-foreground: 222 20% 22%;
+    --muted: 220 14% 95%;
+    --muted-foreground: 220 10% 45%;
+    --accent: 217 85% 94%;
+    --accent-foreground: 217 85% 38%;
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 216 20% 89%;
-    --input: 216 20% 86%;
-    --ring: 217 91% 53%;
-    --radius: 0.75rem;
+    --border: 220 14% 88%;
+    --input: 220 14% 85%;
+    --ring: 217 85% 48%;
+    --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222 22% 6%;
-    --foreground: 210 25% 94%;
-    --card: 222 20% 9%;
-    --card-foreground: 210 25% 94%;
-    --popover: 222 20% 10%;
-    --popover-foreground: 210 25% 94%;
+    --background: 222 20% 6%;
+    --foreground: 210 20% 93%;
+    --card: 222 18% 9%;
+    --card-foreground: 210 20% 93%;
+    --popover: 222 18% 10%;
+    --popover-foreground: 210 20% 93%;
     --primary: 217 91% 60%;
-    --primary-foreground: 222 35% 8%;
-    --secondary: 220 16% 14%;
-    --secondary-foreground: 210 20% 88%;
-    --muted: 220 16% 14%;
-    --muted-foreground: 215 14% 58%;
-    --accent: 217 40% 18%;
-    --accent-foreground: 214 95% 82%;
-    --destructive: 348 75% 56%;
+    --primary-foreground: 222 30% 8%;
+    --secondary: 220 14% 14%;
+    --secondary-foreground: 210 18% 86%;
+    --muted: 220 14% 14%;
+    --muted-foreground: 215 12% 58%;
+    --accent: 217 35% 17%;
+    --accent-foreground: 214 90% 82%;
+    --destructive: 0 70% 54%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 14% 17%;
     --input: 220 14% 19%;
@@ -62,6 +62,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1 {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.025em;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -76,8 +81,8 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(215 16% 78%);
-  border-radius: 9999px;
+  background: hsl(215 14% 76%);
+  border-radius: 3px;
 }
 
 .dark ::-webkit-scrollbar-thumb {

@@ -143,7 +143,7 @@ export function RevisionsClient({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Revision Queue</h1>
+          <h1 className="text-2xl font-medium tracking-tight">Revision queue</h1>
           <p className="text-sm text-muted-foreground">
             Schedule weak or difficult topics and earn XP when you complete revisions.
           </p>
@@ -151,13 +151,13 @@ export function RevisionsClient({
         {overdueCount > 0 && (
           <Badge variant="destructive" className="self-start sm:self-auto px-3 py-1">
             <AlertCircle className="h-3.5 w-3.5" />
-            {overdueCount} Overdue
+            {overdueCount} overdue
           </Badge>
         )}
       </div>
 
       {feedback && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {feedback}
         </div>
       )}
@@ -167,7 +167,7 @@ export function RevisionsClient({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Plus className="h-4 w-4 text-primary" />
-            Schedule a Revision Task
+            Schedule a revision task
           </CardTitle>
           <CardDescription>
             Pick any active lesson and set a target revision date.
@@ -185,7 +185,7 @@ export function RevisionsClient({
                   const first = subjects.find((s) => s.id === sid)?.lessons[0]?.id ?? "";
                   setLessonId(first);
                 }}
-                className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 {subjects.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -200,7 +200,7 @@ export function RevisionsClient({
               <select
                 value={lessonId}
                 onChange={(e) => setLessonId(e.target.value)}
-                className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 {availableLessons.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -211,7 +211,7 @@ export function RevisionsClient({
             </div>
 
             <div className="space-y-1.5">
-              <Label>Target Date</Label>
+              <Label>Target date</Label>
               <Input
                 type="date"
                 value={scheduledDate}
@@ -221,7 +221,7 @@ export function RevisionsClient({
             </div>
 
             <div className="space-y-1.5">
-              <Label>Focus Note (Optional)</Label>
+              <Label>Focus note (optional)</Label>
               <div className="flex gap-2">
                 <Input
                   placeholder="e.g. Review pathways"
@@ -239,13 +239,13 @@ export function RevisionsClient({
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex rounded-xl border border-border bg-card p-1">
+        <div className="flex rounded-md border border-border bg-card p-1">
           {(["PENDING", "COMPLETED", "ALL"] as const).map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                 statusFilter === st
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -260,9 +260,9 @@ export function RevisionsClient({
           aria-label="Filter revisions by subject"
           value={subjectFilter}
           onChange={(e) => setSubjectFilter(e.target.value)}
-          className="h-9 rounded-lg border border-input bg-card px-3 text-xs"
+          className="h-9 rounded-md border border-input bg-card px-3 text-xs"
         >
-          <option value="">All Subjects</option>
+          <option value="">All subjects</option>
           {subjects.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}

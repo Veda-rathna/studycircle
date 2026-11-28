@@ -104,7 +104,7 @@ export function ProfileClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Profile &amp; XP Ledger</h1>
+        <h1 className="text-2xl font-medium tracking-tight">Profile &amp; XP ledger</h1>
         <p className="text-sm text-muted-foreground">
           Manage your weekly study goals, password, and inspect your transparent XP history.
         </p>
@@ -112,10 +112,10 @@ export function ProfileClient({
 
       {message && (
         <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
+          className={`rounded-md border px-4 py-3 text-sm ${
             message.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
           }`}
         >
           {message.text}
@@ -127,7 +127,7 @@ export function ProfileClient({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <User className="h-4 w-4 text-primary" />
-              Account &amp; Weekly Goals
+              Account &amp; weekly goals
             </CardTitle>
             <CardDescription>
               @{user.username} · {user.email} · {user.role}
@@ -137,7 +137,7 @@ export function ProfileClient({
           <CardContent>
             <form onSubmit={handleSaveProfile} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="profile-name">Display Name</Label>
+                <Label htmlFor="profile-name">Display name</Label>
                 <Input
                   id="profile-name"
                   value={name}
@@ -147,10 +147,10 @@ export function ProfileClient({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="profile-bio">Study Focus / Exam Target</Label>
+                <Label htmlFor="profile-bio">Study focus / exam target</Label>
                 <Textarea
                   id="profile-bio"
-                  placeholder="e.g. Preparing for NEET PG / FMGE with Arise Lectures"
+                  placeholder="e.g. Preparing for NEET PG or GATE CS"
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                 />
@@ -158,7 +158,7 @@ export function ProfileClient({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="exam-name">Target Exam (Optional)</Label>
+                  <Label htmlFor="exam-name">Target exam (optional)</Label>
                   <Input
                     id="exam-name"
                     placeholder="e.g. NEET PG / GATE CS"
@@ -167,7 +167,7 @@ export function ProfileClient({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="exam-date">Exam Date</Label>
+                  <Label htmlFor="exam-date">Exam date</Label>
                   <Input
                     id="exam-date"
                     type="date"
@@ -179,7 +179,7 @@ export function ProfileClient({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="goal-lessons">Weekly Lesson Goal</Label>
+                  <Label htmlFor="goal-lessons">Weekly lesson goal</Label>
                   <Input
                     id="goal-lessons"
                     type="number"
@@ -190,7 +190,7 @@ export function ProfileClient({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="goal-hours">Weekly Hour Goal</Label>
+                  <Label htmlFor="goal-hours">Weekly hour goal</Label>
                   <Input
                     id="goal-hours"
                     type="number"
@@ -208,7 +208,7 @@ export function ProfileClient({
                 ) : (
                   <Save className="h-4 w-4" />
                 )}
-                Save Profile
+                Save profile
               </Button>
             </form>
           </CardContent>
@@ -218,7 +218,7 @@ export function ProfileClient({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <KeyRound className="h-4 w-4 text-primary" />
-              Security &amp; Password
+              Security &amp; password
             </CardTitle>
             <CardDescription>
               Change your account password at any time.
@@ -227,7 +227,7 @@ export function ProfileClient({
           <CardContent>
             <form onSubmit={handlePasswordChange} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="curr-pw">Current Password</Label>
+                <Label htmlFor="curr-pw">Current password</Label>
                 <Input
                   id="curr-pw"
                   type="password"
@@ -237,7 +237,7 @@ export function ProfileClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="new-pw">New Password (min 8 characters)</Label>
+                <Label htmlFor="new-pw">New password (min 8 characters)</Label>
                 <Input
                   id="new-pw"
                   type="password"
@@ -249,7 +249,7 @@ export function ProfileClient({
               </div>
               <Button type="submit" variant="outline" disabled={savingPassword}>
                 {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
-                Update Password
+                Update password
               </Button>
             </form>
           </CardContent>
@@ -261,8 +261,8 @@ export function ProfileClient({
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Zap className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              Auditable XP Ledger
+              <Zap className="h-4 w-4 text-primary" />
+              Auditable XP ledger
             </CardTitle>
             <CardDescription>
               Every point awarded is verified server-side and recorded here.

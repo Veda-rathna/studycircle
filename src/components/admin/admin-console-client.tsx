@@ -69,13 +69,13 @@ export function AdminConsoleClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Admin Console</h1>
+        <h1 className="text-2xl font-medium tracking-tight">Admin console</h1>
         <p className="text-sm text-muted-foreground">
           Manage study groups, accounts, curriculum, gamification rules, WhatsApp reminders, and analytics.
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-card p-1.5">
+      <div className="flex flex-wrap gap-1.5 rounded-md border border-border bg-card p-1.5">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -84,9 +84,9 @@ export function AdminConsoleClient({
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors",
+                "flex items-center gap-2 rounded px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors",
                 activeTab === tab.id
-                  ? "bg-primary text-primary-foreground shadow-xs"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary/70"
               )}
             >

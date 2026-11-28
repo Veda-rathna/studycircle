@@ -12,9 +12,9 @@ const TABS: Array<{ id: LeaderboardPeriod; label: string }> = [
   { id: "daily", label: "Daily" },
   { id: "weekly", label: "Weekly" },
   { id: "monthly", label: "Monthly" },
-  { id: "all-time", label: "All-Time" },
+  { id: "all-time", label: "All-time" },
   { id: "streaks", label: "Streaks" },
-  { id: "lessons", label: "Total Lessons" },
+  { id: "lessons", label: "Total lessons" },
 ];
 
 export interface HistoricalSnapshot {
@@ -93,9 +93,9 @@ export function LeaderboardClient({
               aria-label="Filter leaderboard by study group"
               value={groupId}
               onChange={(e) => fetchBoard(period, e.target.value)}
-              className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium"
+              className="h-9 rounded-md border border-input bg-card px-3 text-xs font-medium"
             >
-              <option value="ALL">All Circles</option>
+              <option value="ALL">All circles</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name}
@@ -104,22 +104,22 @@ export function LeaderboardClient({
             </select>
           )}
           <Badge variant="outline">
-            IST Calendar
+            IST calendar
           </Badge>
         </div>
       </div>
 
       {/* Period Tabs */}
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-card p-1.5">
+      <div className="flex flex-wrap gap-1.5 rounded-md border border-border bg-card p-1.5">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => fetchBoard(t.id, groupId)}
             className={cn(
-              "rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors",
+              "rounded px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors",
               period === t.id
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground hover:bg-secondary/70"
             )}
           >
@@ -138,7 +138,7 @@ export function LeaderboardClient({
       ) : entries.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="p-10 text-center space-y-2">
-            <Trophy className="h-8 w-8 mx-auto text-muted-foreground" />
+            <Trophy className="h-7 w-7 mx-auto text-muted-foreground" />
             <p className="text-sm font-medium">No active students ranked yet</p>
             <p className="text-xs text-muted-foreground">
               Once students begin logging study journals, rankings will populate automatically.
@@ -156,66 +156,58 @@ export function LeaderboardClient({
                 <Card
                   key={student.userId}
                   className={cn(
-                    "relative overflow-hidden transition-all",
+                    "relative overflow-hidden transition-colors",
                     isFirst
-                      ? "border-amber-300 bg-amber-50/50 dark:border-amber-500/40 dark:bg-amber-500/10 sm:order-2 sm:pb-3"
+                      ? "border-primary/60 sm:order-2 sm:pb-2"
                       : student.rank === 2
-                      ? "border-slate-300 bg-slate-50/60 dark:border-slate-500/40 dark:bg-card sm:order-1"
-                      : "border-orange-200 bg-orange-50/40 dark:border-orange-700/40 dark:bg-card sm:order-3",
-                    isMe && "ring-2 ring-primary/50"
+                      ? "border-border sm:order-1"
+                      : "border-border sm:order-3",
+                    isMe && "ring-1 ring-primary"
                   )}
                 >
-                  <CardContent className="p-5 text-center space-y-3">
-                    <div className="flex items-center justify-center">
+                  <CardContent className="p-5 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
                       <Badge
                         variant={
-                          isFirst ? "warning" : student.rank === 2 ? "secondary" : "outline"
+                          isFirst ? "default" : student.rank === 2 ? "secondary" : "outline"
                         }
-                        className="px-3 py-1"
+                        className="px-2.5 py-0.5"
                       >
                         {isFirst ? (
-                          <Crown className="h-3.5 w-3.5" />
+                          <Crown className="h-3 w-3" />
                         ) : (
-                          <Award className="h-3.5 w-3.5" />
+                          <Award className="h-3 w-3" />
                         )}
                         Rank #{student.rank}
                       </Badge>
-                    </div>
-
-                    <div
-                      className={cn(
-                        "mx-auto flex h-14 w-14 items-center justify-center rounded-full text-base font-semibold border",
-                        isFirst
-                          ? "bg-amber-100 border-amber-300 text-amber-800 dark:bg-amber-500/20 dark:border-amber-400/50 dark:text-amber-200"
-                          : "bg-blue-100 border-blue-200 text-blue-700 dark:bg-blue-500/20 dark:border-blue-400/40 dark:text-blue-200"
-                      )}
-                    >
-                      {getInitials(student.name)}
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-secondary text-xs font-mono font-medium text-foreground">
+                        {getInitials(student.name)}
+                      </div>
                     </div>
 
                     <div>
                       <p className="font-semibold truncate">
-                        {student.name} {isMe && "(You)"}
+                        {student.name} {isMe && <span className="text-xs text-primary">(You)</span>}
                       </p>
-                      <p className="text-xs text-muted-foreground">@{student.username}</p>
+                      <p className="text-xs font-mono text-muted-foreground">@{student.username}</p>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-border text-xs">
-                      <div>
+                    <div className="grid grid-cols-3 divide-x divide-border rounded-md border border-border bg-secondary/35 text-xs">
+                      <div className="py-2 px-2.5">
                         <span className="text-muted-foreground block">XP</span>
-                        <span className="font-mono font-semibold text-blue-700 dark:text-blue-300">
+                        <span className="font-mono font-semibold text-primary">
                           {student.xp}
                         </span>
                       </div>
-                      <div>
+                      <div className="py-2 px-2.5">
                         <span className="text-muted-foreground block">Lessons</span>
-                        <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                        <span className="font-mono font-semibold text-foreground">
                           {student.lessonsStudied}
                         </span>
                       </div>
-                      <div>
+                      <div className="py-2 px-2.5">
                         <span className="text-muted-foreground block">Streak</span>
-                        <span className="font-semibold text-amber-700 dark:text-amber-300">
+                        <span className="font-mono font-semibold text-amber-500">
                           {student.currentStreak}d
                         </span>
                       </div>
@@ -229,7 +221,7 @@ export function LeaderboardClient({
           {/* Full Standings Table */}
           <Card>
             <CardHeader>
-              <CardTitle>Full Standings</CardTitle>
+              <CardTitle>Full standings</CardTitle>
               <CardDescription>
                 Private notes and reflections are never displayed on leaderboards.
               </CardDescription>
@@ -243,7 +235,7 @@ export function LeaderboardClient({
                       <th className="py-3 px-4">Student</th>
                       <th className="py-3 px-4 text-right">XP</th>
                       <th className="py-3 px-4 text-right">Lessons</th>
-                      <th className="py-3 px-4 text-right hidden sm:table-cell">Study Time</th>
+                      <th className="py-3 px-4 text-right hidden sm:table-cell">Study time</th>
                       <th className="py-3 px-4 text-right">Streak</th>
                     </tr>
                   </thead>
@@ -255,7 +247,7 @@ export function LeaderboardClient({
                           key={row.userId}
                           className={cn(
                             "transition-colors hover:bg-secondary/40",
-                            isMe && "bg-blue-50/70 dark:bg-blue-500/10"
+                            isMe && "bg-primary/5"
                           )}
                         >
                           <td className="py-3 px-4 font-mono font-semibold tabular-nums">
@@ -263,7 +255,7 @@ export function LeaderboardClient({
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-3">
-                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold">
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-xs font-mono font-medium">
                                 {getInitials(row.name)}
                               </div>
                               <div className="min-w-0">
@@ -275,29 +267,29 @@ export function LeaderboardClient({
                                     </span>
                                   )}
                                 </p>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-xs font-mono text-muted-foreground">
                                   @{row.username}
                                 </p>
                               </div>
                             </div>
                           </td>
-                          <td className="py-3 px-4 text-right font-mono font-semibold text-blue-700 dark:text-blue-300 tabular-nums">
+                          <td className="py-3 px-4 text-right font-mono font-semibold text-primary tabular-nums">
                             <span className="inline-flex items-center gap-1">
                               <Zap className="h-3.5 w-3.5" />
                               {row.xp}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-right tabular-nums">
-                            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-medium">
+                          <td className="py-3 px-4 text-right font-mono tabular-nums">
+                            <span className="inline-flex items-center gap-1 text-emerald-500 font-medium">
                               <BookCheck className="h-3.5 w-3.5" />
                               {row.lessonsStudied}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-right text-muted-foreground hidden sm:table-cell tabular-nums">
+                          <td className="py-3 px-4 text-right font-mono text-muted-foreground hidden sm:table-cell tabular-nums">
                             {formatMinutesToHoursText(row.studyMinutes)}
                           </td>
-                          <td className="py-3 px-4 text-right tabular-nums">
-                            <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 font-medium">
+                          <td className="py-3 px-4 text-right font-mono tabular-nums">
+                            <span className="inline-flex items-center gap-1 text-amber-500 font-medium">
                               <Flame className="h-3.5 w-3.5" />
                               {row.currentStreak}d
                             </span>
@@ -317,7 +309,7 @@ export function LeaderboardClient({
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <History className="h-4 w-4 text-primary" />
-                  Historical Snapshots
+                  Historical snapshots
                 </CardTitle>
                 <CardDescription>
                   Saved top finishers from daily, weekly, and monthly periods
@@ -327,7 +319,7 @@ export function LeaderboardClient({
                 {snapshots.slice(0, 6).map((snap) => (
                   <div
                     key={snap.id}
-                    className="rounded-xl border border-border bg-background/60 p-3.5 space-y-2"
+                    className="rounded-md border border-border bg-background/60 p-3.5 space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <Badge variant="outline">{snap.periodType}</Badge>

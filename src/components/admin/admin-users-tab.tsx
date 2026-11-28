@@ -204,10 +204,10 @@ export function AdminUsersTab({
     <div className="space-y-6">
       {msg && (
         <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
+          className={`rounded-md border px-4 py-3 text-sm ${
             msg.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
           }`}
         >
           {msg.text}
@@ -220,7 +220,7 @@ export function AdminUsersTab({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Plus className="h-4 w-4 text-primary" />
-              Create User Account
+              Create user account
             </CardTitle>
             <CardDescription>
               Provision a student or administrator account with assigned credentials.
@@ -230,7 +230,7 @@ export function AdminUsersTab({
             <form onSubmit={handleCreateUser} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label>Full Name</Label>
+                  <Label>Full name</Label>
                   <Input
                     placeholder="Priya Nair"
                     value={name}

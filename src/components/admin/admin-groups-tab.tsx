@@ -119,7 +119,7 @@ export function AdminGroupsTab({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold">Study Groups &amp; Cohorts</h2>
+        <h2 className="text-lg font-medium">Study groups &amp; cohorts</h2>
         <p className="text-xs text-muted-foreground">
           Create separate study circles (e.g. Medical, Engineering, GATE) with their own subjects, invite codes, and leaderboards.
         </p>
@@ -127,10 +127,10 @@ export function AdminGroupsTab({
 
       {msg && (
         <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
+          className={`rounded-md border px-4 py-3 text-sm ${
             msg.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
           }`}
         >
           {msg.text}
@@ -141,7 +141,7 @@ export function AdminGroupsTab({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Plus className="h-4 w-4 text-primary" />
-            Create New Study Group
+            Create study group
           </CardTitle>
           <CardDescription>
             Students assigned to a group see that group&apos;s curriculum and group leaderboard.
@@ -150,7 +150,7 @@ export function AdminGroupsTab({
         <CardContent>
           <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="space-y-1">
-              <Label>Group Name</Label>
+              <Label>Group name</Label>
               <Input
                 placeholder="e.g. Engineering — Semester 5"
                 value={name}
@@ -163,7 +163,7 @@ export function AdminGroupsTab({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 {PRESET_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -173,7 +173,7 @@ export function AdminGroupsTab({
               </select>
             </div>
             <div className="space-y-1">
-              <Label>Description (Optional)</Label>
+              <Label>Description (optional)</Label>
               <Input
                 placeholder="Track details"
                 value={description}
@@ -181,7 +181,7 @@ export function AdminGroupsTab({
               />
             </div>
             <div className="space-y-1">
-              <Label>WhatsApp Group JID (Optional)</Label>
+              <Label>WhatsApp group JID (optional)</Label>
               <div className="flex gap-2">
                 <Input
                   placeholder="120363...@g.us"

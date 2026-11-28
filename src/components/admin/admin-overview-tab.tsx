@@ -140,10 +140,10 @@ export function AdminOverviewTab({ data }: { data: AdminOverviewData }) {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Average Study Hours</span>
-              <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <span>Average study hours</span>
+              <Clock className="h-4 w-4 text-amber-500" />
             </div>
-            <div className="mt-2 text-2xl font-semibold tabular-nums">
+            <div className="mt-2 font-mono text-2xl font-semibold tabular-nums">
               {summary.averageStudyHours}h
             </div>
             <div className="text-xs text-muted-foreground mt-1">
@@ -158,8 +158,8 @@ export function AdminOverviewTab({ data }: { data: AdminOverviewData }) {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-              Not Submitted Today ({notSubmittedToday.length})
+              <AlertCircle className="h-4 w-4 text-amber-500" />
+              Not submitted today ({notSubmittedToday.length})
             </CardTitle>
             <CardDescription>
               Targeted by the 9:00 PM IST follow-up reminder.
@@ -167,21 +167,21 @@ export function AdminOverviewTab({ data }: { data: AdminOverviewData }) {
           </CardHeader>
           <CardContent className="space-y-2 max-h-72 overflow-y-auto">
             {notSubmittedToday.length === 0 ? (
-              <p className="text-sm text-emerald-700 dark:text-emerald-300 py-4 text-center">
-                All active students have logged today!
+              <p className="text-sm text-emerald-500 py-4 text-center">
+                All active students have logged today.
               </p>
             ) : (
               notSubmittedToday.map((s) => (
                 <div
                   key={s.id}
-                  className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-md border border-border bg-background/60 px-3 py-2 text-sm"
                 >
                   <div>
                     <p className="font-medium">{s.name}</p>
-                    <p className="text-xs text-muted-foreground">@{s.username}</p>
+                    <p className="text-xs font-mono text-muted-foreground">@{s.username}</p>
                   </div>
                   <Badge variant="outline">
-                    <Flame className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                    <Flame className="h-3 w-3 text-amber-500" />
                     {s.currentStreak}d
                   </Badge>
                 </div>
@@ -192,7 +192,7 @@ export function AdminOverviewTab({ data }: { data: AdminOverviewData }) {
 
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">Group-Wide Weekly Activity</CardTitle>
+            <CardTitle className="text-base">Group-wide weekly activity</CardTitle>
             <CardDescription>
               Daily active students &amp; study hours over the last 7 days
             </CardDescription>
@@ -208,22 +208,22 @@ export function AdminOverviewTab({ data }: { data: AdminOverviewData }) {
                     backgroundColor: "hsl(var(--card))",
                     borderColor: "hsl(var(--border))",
                     color: "hsl(var(--foreground))",
-                    borderRadius: "10px",
+                    borderRadius: "6px",
                     fontSize: "12px",
                   }}
                 />
                 <Bar
                   dataKey="activeStudents"
-                  name="Active Students"
+                  name="Active students"
                   fill="#10b981"
-                  radius={[5, 5, 0, 0]}
+                  radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="hours"
-                  name="Group Hours"
+                  name="Group hours"
                   fill="#3b82f6"
-                  radius={[5, 5, 0, 0]}
+                  radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
                 />
               </BarChart>
@@ -236,14 +236,14 @@ export function AdminOverviewTab({ data }: { data: AdminOverviewData }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Subject Popularity</CardTitle>
+            <CardTitle className="text-base">Subject popularity</CardTitle>
             <CardDescription>Cumulative study logs per subject</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2.5">
             {subjectPopularity.map((sp) => (
               <div
                 key={sp.subjectId}
-                className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-md border border-border bg-background/60 px-3 py-2 text-sm"
               >
                 <span className="font-medium">{sp.subjectName}</span>
                 <span className="text-xs font-mono text-muted-foreground">
@@ -256,7 +256,7 @@ export function AdminOverviewTab({ data }: { data: AdminOverviewData }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Top Students (All-Time)</CardTitle>
+            <CardTitle className="text-base">Top students (all-time)</CardTitle>
             <CardDescription>Group accountability standings</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -268,7 +268,7 @@ export function AdminOverviewTab({ data }: { data: AdminOverviewData }) {
               leaderboard.slice(0, 8).map((row) => (
                 <div
                   key={row.userId}
-                  className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-md border border-border bg-background/60 px-3 py-2 text-sm"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="font-mono text-xs text-muted-foreground w-6">

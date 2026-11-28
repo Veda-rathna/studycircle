@@ -445,37 +445,38 @@ export function DailyLoggerClient({
   if (submittedResult) {
     return (
       <div className="max-w-xl mx-auto py-8 space-y-6">
-        <Card className="border-emerald-200 dark:border-emerald-500/30 shadow-md">
-          <CardContent className="p-6 sm:p-8 text-center space-y-5">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-              <CheckCircle2 className="h-7 w-7" />
-            </div>
+        <Card className="border-emerald-500/35">
+          <CardContent className="p-6 sm:p-8 space-y-5">
             <div className="space-y-1.5">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                Study Journal Saved
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Saved for {studyDate}</span>
+              </div>
+              <h1 className="text-2xl font-medium tracking-tight">
+                Study journal recorded
               </h1>
               <p className="text-sm text-muted-foreground">
                 Logged {selectedArray.length} lesson{selectedArray.length === 1 ? "" : "s"} ({formatMinutesToHoursText(totalMinutes)})
                 {submittedResult.uploadedCount > 0
-                  ? ` + ${submittedResult.uploadedCount} attachment${submittedResult.uploadedCount === 1 ? "" : "s"}`
-                  : ""}{" "}
-                for {studyDate}.
+                  ? ` with ${submittedResult.uploadedCount} attachment${submittedResult.uploadedCount === 1 ? "" : "s"}`
+                  : ""}
+                .
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 dark:border-blue-500/30 dark:bg-blue-500/10">
-                <div className="text-xs text-muted-foreground">XP Earned</div>
-                <div className="mt-1 text-2xl font-mono font-semibold text-blue-700 dark:text-blue-300">
+            <div className="grid grid-cols-2 divide-x divide-border rounded-md border border-border bg-secondary/35">
+              <div className="p-4">
+                <div className="text-xs text-muted-foreground">XP earned</div>
+                <div className="mt-1 text-2xl font-mono font-semibold text-primary">
                   +{submittedResult.xpEarned} XP
                 </div>
-                <div className="text-xs text-muted-foreground mt-0.5">
+                <div className="text-xs font-mono text-muted-foreground mt-0.5">
                   Total: {submittedResult.totalXp} XP
                 </div>
               </div>
-              <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
-                <div className="text-xs text-muted-foreground">Active Streak</div>
-                <div className="mt-1 flex items-center justify-center gap-1.5 text-2xl font-semibold text-amber-700 dark:text-amber-300">
+              <div className="p-4">
+                <div className="text-xs text-muted-foreground">Active streak</div>
+                <div className="mt-1 flex items-center gap-1.5 text-2xl font-mono font-semibold text-amber-500">
                   <Flame className="h-5 w-5" />
                   {submittedResult.currentStreak}d
                 </div>
@@ -486,10 +487,10 @@ export function DailyLoggerClient({
             </div>
 
             {submittedResult.newlyUnlockedAchievements.length > 0 && (
-              <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-left space-y-2 dark:border-blue-500/30 dark:bg-blue-500/10">
-                <div className="flex items-center gap-2 text-sm font-medium text-blue-800 dark:text-blue-200">
-                  <Award className="h-4 w-4" />
-                  New Achievement Unlocked!
+              <div className="rounded-md border border-primary/30 bg-primary/5 p-4 space-y-2">
+                <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <Award className="h-4 w-4 text-primary" />
+                  New milestone reached
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {submittedResult.newlyUnlockedAchievements.map((name) => (
@@ -533,11 +534,11 @@ export function DailyLoggerClient({
     <form onSubmit={handleOpenConfirm} className="space-y-5 pb-20 md:pb-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {isEditing ? "Edit Study Journal" : "Daily Journal"}
+          <h1 className="text-2xl font-medium tracking-tight">
+            {isEditing ? "Edit study journal" : "Daily journal"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {courseName} · Log lessons studied, reflections, and attach notes.
+            {courseName} · Record studied lessons, notes, and attachments.
           </p>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -548,7 +549,7 @@ export function DailyLoggerClient({
             onClick={() => setTimerOpen((v) => !v)}
           >
             <Timer className="h-3.5 w-3.5" />
-            {timerRunning ? `${timerMins}:${timerSecs}` : "Focus Timer"}
+            {timerRunning ? `${timerMins}:${timerSecs}` : "Focus timer"}
           </Button>
           <Badge variant="default" className="px-3 py-1">
             <BookOpen className="h-3.5 w-3.5" />
@@ -559,14 +560,14 @@ export function DailyLoggerClient({
 
       {/* Collapsible Built-In Focus Timer */}
       {timerOpen && (
-        <Card className="border-blue-200 bg-blue-50/50 dark:border-blue-500/30 dark:bg-blue-500/10">
+        <Card className="border-primary/35 bg-primary/5">
           <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="font-mono text-2xl font-semibold tabular-nums text-blue-800 dark:text-blue-200">
+              <div className="font-mono text-2xl font-semibold tabular-nums text-primary">
                 {timerHrs}:{timerMins}:{timerSecs}
               </div>
               <span className="text-xs text-muted-foreground">
-                Track active study time &amp; apply straight to your log
+                Track active study time and apply directly to this log
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -598,7 +599,7 @@ export function DailyLoggerClient({
                 disabled={elapsedSeconds < 60}
                 onClick={applyTimerToDuration}
               >
-                Use Duration
+                Use duration
               </Button>
             </div>
           </CardContent>
@@ -606,7 +607,7 @@ export function DailyLoggerClient({
       )}
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
+        <div className="flex items-start gap-2.5 rounded-md border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-200">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -619,7 +620,7 @@ export function DailyLoggerClient({
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-sm">
                 <Calendar className="h-4 w-4 text-primary" />
-                1. Study Date
+                1. Study date
               </CardTitle>
               <Badge variant="outline">{timezone}</Badge>
             </div>
@@ -638,7 +639,7 @@ export function DailyLoggerClient({
             />
             {!allowBackdating && !isEditing && (
               <p className="text-xs text-muted-foreground mt-1.5">
-                Backdating is disabled to keep streaks fair.
+                Backdating is disabled to keep streaks consistent.
               </p>
             )}
           </CardContent>
@@ -648,7 +649,7 @@ export function DailyLoggerClient({
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm">
               <Clock className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              2. Study Duration
+              2. Study duration
             </CardTitle>
             <CardDescription>
               Focused time spent on today&apos;s lectures.
@@ -678,7 +679,7 @@ export function DailyLoggerClient({
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="session-notes" className="text-xs">Session Tag</Label>
+              <Label htmlFor="session-notes" className="text-xs">Session tag</Label>
               <Input
                 id="session-notes"
                 placeholder="Morning"
@@ -696,14 +697,14 @@ export function DailyLoggerClient({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <CardTitle className="text-sm">
-                3. Select Subjects &amp; Lessons
+                3. Select subjects &amp; lessons
               </CardTitle>
               <CardDescription>
                 Pick lessons across any subjects you studied today.
               </CardDescription>
             </div>
             <Badge variant={selectedArray.length > 0 ? "success" : "secondary"}>
-              {selectedArray.length} Selected
+              {selectedArray.length} selected
             </Badge>
           </div>
         </CardHeader>
@@ -722,9 +723,9 @@ export function DailyLoggerClient({
               aria-label="Filter by subject"
               value={subjectFilter}
               onChange={(e) => setSubjectFilter(e.target.value)}
-              className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
-              <option value="ALL">All Subjects ({subjects.length})</option>
+              <option value="ALL">All subjects ({subjects.length})</option>
               {subjects.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -735,7 +736,7 @@ export function DailyLoggerClient({
 
           <div className="space-y-2.5">
             {filteredSubjects.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+              <div className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
                 No lessons match your search filter.
               </div>
             ) : (
@@ -750,7 +751,7 @@ export function DailyLoggerClient({
                 return (
                   <div
                     key={subject.id}
-                    className="rounded-xl border border-border bg-background/50 overflow-hidden"
+                    className="rounded-md border border-border bg-background/50 overflow-hidden"
                   >
                     <button
                       type="button"
@@ -836,16 +837,16 @@ export function DailyLoggerClient({
       {selectedArray.length > 0 && (
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm">4. Rate Understanding</CardTitle>
+            <CardTitle className="text-sm">4. Rate understanding</CardTitle>
             <CardDescription>
-              Lessons marked &quot;Difficult / Needs Revision&quot; are automatically added to your Revision Queue.
+              Lessons marked &quot;Difficult / needs revision&quot; are added to your Revision queue automatically.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {selectedArray.map((item) => (
               <div
                 key={item.lessonId}
-                className="rounded-xl border border-border bg-background/60 p-3.5 space-y-2.5"
+                className="rounded-md border border-border bg-background/60 p-3.5 space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -895,7 +896,7 @@ export function DailyLoggerClient({
       {/* STEP 5: Personal Reflections & PDF/Image Attachments */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm">5. Personal Reflections &amp; Attachments (Private)</CardTitle>
+          <CardTitle className="text-sm">5. Personal reflections &amp; attachments (private)</CardTitle>
           <CardDescription>
             Attach handwritten notes, diagrams, mindmaps, or PDFs (up to 4 files, 5 MB each). Private to you.
           </CardDescription>
@@ -903,7 +904,7 @@ export function DailyLoggerClient({
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="understood-notes">What I Understood</Label>
+              <Label htmlFor="understood-notes">What I understood</Label>
               <Textarea
                 id="understood-notes"
                 placeholder="What concepts did you understand today?"
@@ -912,7 +913,7 @@ export function DailyLoggerClient({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="difficult-notes">What I Found Difficult</Label>
+              <Label htmlFor="difficult-notes">What I found difficult</Label>
               <Textarea
                 id="difficult-notes"
                 placeholder="What topics, concepts, or explanations were challenging?"
@@ -921,7 +922,7 @@ export function DailyLoggerClient({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="revision-notes">What I Need to Revise</Label>
+              <Label htmlFor="revision-notes">What I need to revise</Label>
               <Textarea
                 id="revision-notes"
                 placeholder="What should you revisit in the future?"
@@ -930,7 +931,7 @@ export function DailyLoggerClient({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="additional-notes">Additional Notes</Label>
+              <Label htmlFor="additional-notes">Additional notes</Label>
               <Textarea
                 id="additional-notes"
                 placeholder="Any other observations or reminders?"
@@ -945,7 +946,7 @@ export function DailyLoggerClient({
             <div className="flex items-center justify-between gap-2">
               <Label className="flex items-center gap-2">
                 <Paperclip className="h-4 w-4 text-primary" />
-                Attach PDFs or Images ({existingAttachments.length + pendingFiles.length}/4)
+                Attach PDFs or images ({existingAttachments.length + pendingFiles.length}/4)
               </Label>
               <label className="cursor-pointer">
                 <input
@@ -955,9 +956,9 @@ export function DailyLoggerClient({
                   className="hidden"
                   onChange={handleFilePick}
                 />
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium hover:bg-secondary transition-colors">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium hover:bg-secondary transition-colors">
                   <Upload className="h-3.5 w-3.5" />
-                  Choose Files
+                  Choose files
                 </span>
               </label>
             </div>
@@ -967,7 +968,7 @@ export function DailyLoggerClient({
                 {existingAttachments.map((att) => (
                   <div
                     key={att.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/70 p-2.5 text-xs"
+                    className="flex items-center justify-between gap-3 rounded-md border border-border bg-background/70 p-2.5 text-xs"
                   >
                     <a
                       href={`/api/attachments/${att.id}`}
@@ -976,9 +977,9 @@ export function DailyLoggerClient({
                       className="flex items-center gap-2.5 min-w-0 hover:underline"
                     >
                       {att.mimeType === "application/pdf" ? (
-                        <FileText className="h-4 w-4 text-rose-600 shrink-0" />
+                        <FileText className="h-4 w-4 text-rose-500 shrink-0" />
                       ) : (
-                        <ImageIcon className="h-4 w-4 text-blue-600 shrink-0" />
+                        <ImageIcon className="h-4 w-4 text-primary shrink-0" />
                       )}
                       <span className="truncate font-medium">{att.fileName}</span>
                       <span className="text-muted-foreground shrink-0">
@@ -988,7 +989,7 @@ export function DailyLoggerClient({
                     <button
                       type="button"
                       onClick={() => removeExistingAttachment(att.id)}
-                      className="p-1 text-muted-foreground hover:text-rose-600"
+                      className="p-1 text-muted-foreground hover:text-rose-500"
                       title="Delete attachment"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -999,7 +1000,7 @@ export function DailyLoggerClient({
                 {pendingFiles.map((item, idx) => (
                   <div
                     key={`${item.file.name}-${idx}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/50 dark:border-blue-500/30 dark:bg-blue-500/10 p-2.5 text-xs"
+                    className="flex items-center justify-between gap-3 rounded-md border border-primary/35 bg-primary/5 p-2.5 text-xs"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {item.previewUrl ? (
@@ -1010,7 +1011,7 @@ export function DailyLoggerClient({
                           className="h-8 w-8 rounded object-cover border border-border shrink-0"
                         />
                       ) : (
-                        <FileText className="h-4 w-4 text-rose-600 shrink-0" />
+                        <FileText className="h-4 w-4 text-rose-500 shrink-0" />
                       )}
                       <div className="min-w-0">
                         <p className="truncate font-medium">{item.file.name}</p>
@@ -1022,7 +1023,7 @@ export function DailyLoggerClient({
                     <button
                       type="button"
                       onClick={() => removePendingFile(idx)}
-                      className="p-1 text-muted-foreground hover:text-rose-600"
+                      className="p-1 text-muted-foreground hover:text-rose-500"
                       title="Remove"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -1037,26 +1038,26 @@ export function DailyLoggerClient({
 
       {/* STEP 6: Review & Confirm */}
       {showConfirm ? (
-        <Card className="border-primary/40 shadow-lg">
+        <Card className="border-primary/40">
           <CardHeader>
-            <CardTitle className="text-lg">Confirm Study Journal</CardTitle>
+            <CardTitle className="text-lg">Confirm study journal</CardTitle>
             <CardDescription>
               Review your selections before saving.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-3 gap-2.5 text-sm">
-              <div className="rounded-xl bg-secondary/60 p-3">
+            <div className="grid grid-cols-3 divide-x divide-border rounded-md border border-border bg-secondary/40 text-sm">
+              <div className="p-3">
                 <span className="text-xs text-muted-foreground block">Date</span>
-                <span className="font-semibold">{studyDate}</span>
+                <span className="font-mono font-semibold">{studyDate}</span>
               </div>
-              <div className="rounded-xl bg-secondary/60 p-3">
+              <div className="p-3">
                 <span className="text-xs text-muted-foreground block">Lessons</span>
-                <span className="font-semibold">{selectedArray.length} selected</span>
+                <span className="font-mono font-semibold">{selectedArray.length} selected</span>
               </div>
-              <div className="rounded-xl bg-secondary/60 p-3">
+              <div className="p-3">
                 <span className="text-xs text-muted-foreground block">Duration</span>
-                <span className="font-semibold">{formatMinutesToHoursText(totalMinutes)}</span>
+                <span className="font-mono font-semibold">{formatMinutesToHoursText(totalMinutes)}</span>
               </div>
             </div>
 
@@ -1091,7 +1092,7 @@ export function DailyLoggerClient({
                 ) : (
                   <>
                     <CheckCircle2 className="h-4 w-4" />
-                    {isEditing ? "Save Changes" : "Confirm & Submit"}
+                    {isEditing ? "Save changes" : "Confirm & submit"}
                   </>
                 )}
               </Button>
@@ -1102,23 +1103,23 @@ export function DailyLoggerClient({
                 disabled={submitting}
                 onClick={() => setShowConfirm(false)}
               >
-                Back to Edit
+                Back to edit
               </Button>
             </div>
           </CardContent>
         </Card>
       ) : (
         <div className="sticky bottom-20 md:bottom-4 z-20">
-          <div className="rounded-2xl border border-border bg-card p-3 shadow-md flex items-center justify-between gap-3">
+          <div className="rounded-lg border border-border bg-card p-3 flex items-center justify-between gap-3">
             <div className="text-xs sm:text-sm px-1">
-              <span className="font-semibold">{selectedArray.length}</span> lesson{selectedArray.length === 1 ? "" : "s"} ·{" "}
-              <span className="font-semibold">{formatMinutesToHoursText(totalMinutes)}</span>
+              <span className="font-mono font-semibold">{selectedArray.length}</span> lesson{selectedArray.length === 1 ? "" : "s"} ·{" "}
+              <span className="font-mono font-semibold">{formatMinutesToHoursText(totalMinutes)}</span>
               {pendingFiles.length > 0 && (
                 <span className="text-muted-foreground"> · {pendingFiles.length} file{pendingFiles.length === 1 ? "" : "s"}</span>
               )}
             </div>
             <Button type="submit" size="lg" className="px-6">
-              Review &amp; Submit
+              Review &amp; submit
             </Button>
           </div>
         </div>

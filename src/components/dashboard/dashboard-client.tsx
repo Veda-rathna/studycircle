@@ -14,19 +14,11 @@ import {
   YAxis,
 } from "recharts";
 import {
-  Award,
-  BookCheck,
-  BookOpen,
-  CalendarCheck,
   CheckCircle2,
   Clock,
-  Flame,
   PenSquare,
   RotateCcw,
-  Sparkles,
-  Target,
   Trophy,
-  Zap,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -118,9 +110,8 @@ const CHART_TOOLTIP_STYLE = {
   backgroundColor: "hsl(var(--card))",
   borderColor: "hsl(var(--border))",
   color: "hsl(var(--foreground))",
-  borderRadius: "10px",
+  borderRadius: "6px",
   fontSize: "12px",
-  boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
 };
 
 export function DashboardClient({
@@ -160,7 +151,7 @@ export function DashboardClient({
         <Link href="/daily-log">
           <Button size="lg" className="w-full sm:w-auto">
             <PenSquare className="h-4 w-4" />
-            {today.submittedToday ? "Log Additional Study" : "Log Today's Study"}
+            {today.submittedToday ? "Log additional study" : "Log today's study"}
           </Button>
         </Link>
       </div>
@@ -168,10 +159,10 @@ export function DashboardClient({
       {/* Today's Check-in Banner */}
       <Card
         className={cn(
-          "border-l-4",
+          "border-l-2",
           today.submittedToday
-            ? "border-l-emerald-500 bg-emerald-50/50 dark:bg-emerald-500/10"
-            : "border-l-amber-500 bg-amber-50/50 dark:bg-amber-500/10"
+            ? "border-l-emerald-500"
+            : "border-l-amber-500"
         )}
       >
         <CardContent className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -180,12 +171,12 @@ export function DashboardClient({
               {today.submittedToday ? (
                 <Badge variant="success">
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Checked In Today
+                  Checked in today
                 </Badge>
               ) : (
                 <Badge variant="warning">
                   <Clock className="h-3.5 w-3.5" />
-                  Pending Today&apos;s Log
+                  Pending today&apos;s log
                 </Badge>
               )}
               {stats.personalRank !== null && (
@@ -198,17 +189,17 @@ export function DashboardClient({
             <p className="text-sm text-foreground/90">
               {today.submittedToday
                 ? `Logged ${today.lessonsCount} lesson${today.lessonsCount === 1 ? "" : "s"} (${formatMinutesToHoursText(today.studyMinutes)}) across ${today.subjectsStudied.join(", ") || "your subjects"}.`
-                : "Submit today's study journal before 11:59 PM IST to keep your streak alive."}
+                : "Submit today's study journal before 11:59 PM IST to keep your streak intact."}
             </p>
           </div>
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="rounded-xl border border-border bg-card px-4 py-2 text-center min-w-[86px]">
+            <div className="rounded-md border border-border bg-secondary/40 px-4 py-2 text-center min-w-[86px]">
               <div className="text-[11px] text-muted-foreground">Lessons</div>
-              <div className="text-lg font-semibold tabular-nums">{today.lessonsCount}</div>
+              <div className="font-mono text-lg font-semibold tabular-nums">{today.lessonsCount}</div>
             </div>
-            <div className="rounded-xl border border-border bg-card px-4 py-2 text-center min-w-[86px]">
+            <div className="rounded-md border border-border bg-secondary/40 px-4 py-2 text-center min-w-[86px]">
               <div className="text-[11px] text-muted-foreground">Duration</div>
-              <div className="text-lg font-semibold tabular-nums">
+              <div className="font-mono text-lg font-semibold tabular-nums">
                 {formatMinutesToHoursText(today.studyMinutes)}
               </div>
             </div>
@@ -216,78 +207,69 @@ export function DashboardClient({
         </CardContent>
       </Card>
 
-      {/* Top 4 KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard
-          label="Current Streak"
+      {/* Top Metric Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border rounded-lg border border-border bg-card">
+        <MetricCell
+          label="Current streak"
           value={`${stats.currentStreak} days`}
           sub={`Longest: ${stats.longestStreak} days`}
-          iconBg="bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
-          icon={<Flame className="h-4 w-4" />}
         />
-        <StatCard
+        <MetricCell
           label="Total XP"
           value={`${stats.totalXp}`}
           sub={`${unlockedCount}/${achievements.length} badges`}
-          iconBg="bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
-          icon={<Zap className="h-4 w-4" />}
+          mono
         />
-        <StatCard
-          label="Lessons Studied"
+        <MetricCell
+          label="Lessons studied"
           value={`${stats.totalLessonsStudied}/${stats.totalActiveLessons}`}
           sub={`${stats.totalLessonsUnderstood} understood`}
-          iconBg="bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-          icon={<BookCheck className="h-4 w-4" />}
+          mono
         />
-        <StatCard
-          label="Study Time"
+        <MetricCell
+          label="Study time"
           value={formatMinutesToHoursText(stats.totalStudyMinutes)}
           sub={`Weekly goal: ${stats.weeklyCompletionPercent}%`}
-          iconBg="bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300"
-          icon={<Clock className="h-4 w-4" />}
+          mono
         />
       </div>
 
       {/* Empty State */}
       {stats.totalJournals === 0 && (
-        <Card className="border-dashed border-2 border-primary/30 bg-blue-50/40 dark:bg-blue-500/5">
-          <CardContent className="p-6 text-center space-y-3">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
-              <BookOpen className="h-5 w-5" />
+        <Card className="border-dashed">
+          <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="text-base font-medium">Log your first lecture session</h2>
+              <p className="text-sm text-muted-foreground max-w-xl">
+                Once you record your first study log, subject coverage, study heatmap cells, XP, and streaks will populate here.
+              </p>
             </div>
-            <h2 className="text-base font-semibold">Log your first lecture session</h2>
-            <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              Once you record your first Arise lecture, your progress bars, study heatmap, XP, and streaks will appear here.
-            </p>
-            <Link href="/daily-log" className="inline-block pt-1">
-              <Button>Create First Journal</Button>
+            <Link href="/daily-log" className="shrink-0">
+              <Button>Create first journal</Button>
             </Link>
           </CardContent>
         </Card>
       )}
 
-      {/* Weekly Goals & Subject Progress */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <Card className="lg:col-span-1">
+      {/* Weekly Goals & Subject Progress (Asymmetric Bento 4 / 8) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <Card className="lg:col-span-4">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Target className="h-4 w-4 text-primary" />
-              Weekly Goals
-            </CardTitle>
+            <CardTitle>Weekly goals</CardTitle>
             <CardDescription>
               Active {stats.weeklyActiveDays} / 7 days this week
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <GoalProgressBar
-              label="Lessons Target"
+              label="Lessons target"
               current={stats.weeklyLessonsDone}
               target={stats.weeklyGoalLessons}
               unit="lessons"
               color="bg-blue-600"
             />
             <GoalProgressBar
-              label="Hours Target"
+              label="Hours target"
               current={Number((stats.weeklyMinutesDone / 60).toFixed(1))}
               target={stats.weeklyGoalHours}
               unit="hrs"
@@ -302,11 +284,11 @@ export function DashboardClient({
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-8">
           <CardHeader>
-            <CardTitle>Subject Progress</CardTitle>
+            <CardTitle>Subject progress</CardTitle>
             <CardDescription>
-              Coverage across active Arise Recorded Lectures
+              Coverage across active subjects in your circle
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3.5">
@@ -316,16 +298,16 @@ export function DashboardClient({
                 <div key={subj.subjectId} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs sm:text-sm">
                     <span className="flex items-center gap-2 font-medium truncate pr-2">
-                      <span className={cn("h-2.5 w-2.5 rounded-full shrink-0", tone.dot)} />
+                      <span className={cn("h-2 w-2 rounded-sm shrink-0", tone.dot)} />
                       {subj.subjectName}
                     </span>
                     <span className="text-muted-foreground font-mono tabular-nums shrink-0 text-xs">
                       {subj.studiedLessons}/{subj.totalLessons} ({subj.percentage}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
+                  <div className="h-1.5 w-full rounded bg-secondary overflow-hidden">
                     <div
-                      className={cn("h-full rounded-full transition-all duration-300", tone.bar)}
+                      className={cn("h-full rounded transition-all duration-300", tone.bar)}
                       style={{ width: `${subj.percentage}%` }}
                     />
                   </div>
@@ -340,7 +322,7 @@ export function DashboardClient({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader>
-            <CardTitle>Daily Study Activity (14 Days)</CardTitle>
+            <CardTitle>Daily study activity (14 days)</CardTitle>
             <CardDescription>Hours logged per day (IST)</CardDescription>
           </CardHeader>
           <CardContent className="h-60">
@@ -372,7 +354,7 @@ export function DashboardClient({
 
         <Card>
           <CardHeader>
-            <CardTitle>Weekly Hours &amp; Lessons</CardTitle>
+            <CardTitle>Weekly hours &amp; lessons</CardTitle>
             <CardDescription>6-week overview</CardDescription>
           </CardHeader>
           <CardContent className="h-60">
@@ -382,22 +364,19 @@ export function DashboardClient({
                 <XAxis dataKey="week" stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                <Bar dataKey="hours" name="Hours" fill="#3b82f6" radius={[5, 5, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="lessons" name="Lessons" fill="#10b981" radius={[5, 5, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="hours" name="Hours" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="lessons" name="Lessons" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
       </div>
 
-      {/* Consistency Heatmap & Monthly Completion */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <Card>
+      {/* Consistency Heatmap & Monthly Completion (Asymmetric Bento 7 / 5) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <Card className="lg:col-span-7">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CalendarCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              Consistency Heatmap (84 Days)
-            </CardTitle>
+            <CardTitle>Consistency heatmap (84 days)</CardTitle>
             <CardDescription>Daily study intensity over 12 weeks</CardDescription>
           </CardHeader>
           <CardContent>
@@ -407,7 +386,7 @@ export function DashboardClient({
                   key={cell.date}
                   title={`${cell.date}: ${formatMinutesToHoursText(cell.minutes)} (${cell.lessons} lessons)`}
                   className={cn(
-                    "aspect-square rounded-[4px] border transition-colors",
+                    "aspect-square rounded-[3px] border transition-colors",
                     cell.level === 0 && "bg-slate-100 border-slate-200/70 dark:bg-secondary/50 dark:border-border/40",
                     cell.level === 1 && "bg-emerald-200 border-emerald-300 dark:bg-emerald-950 dark:border-emerald-800/60",
                     cell.level === 2 && "bg-emerald-400 border-emerald-500/40 dark:bg-emerald-800 dark:border-emerald-600/50",
@@ -419,19 +398,19 @@ export function DashboardClient({
             </div>
             <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
               <span>Less</span>
-              <span className="h-3 w-3 rounded-sm bg-slate-100 border border-slate-200 dark:bg-secondary/50 inline-block" />
-              <span className="h-3 w-3 rounded-sm bg-emerald-200 inline-block" />
-              <span className="h-3 w-3 rounded-sm bg-emerald-400 inline-block" />
-              <span className="h-3 w-3 rounded-sm bg-emerald-500 inline-block" />
-              <span className="h-3 w-3 rounded-sm bg-emerald-600 inline-block" />
+              <span className="h-3 w-3 rounded-[3px] bg-slate-100 border border-slate-200 dark:bg-secondary/50 inline-block" />
+              <span className="h-3 w-3 rounded-[3px] bg-emerald-200 inline-block" />
+              <span className="h-3 w-3 rounded-[3px] bg-emerald-400 inline-block" />
+              <span className="h-3 w-3 rounded-[3px] bg-emerald-500 inline-block" />
+              <span className="h-3 w-3 rounded-[3px] bg-emerald-600 inline-block" />
               <span>More</span>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="lg:col-span-5">
           <CardHeader>
-            <CardTitle>Monthly Lesson Completion</CardTitle>
+            <CardTitle>Monthly lesson completion</CardTitle>
             <CardDescription>Daily lessons completed this month</CardDescription>
           </CardHeader>
           <CardContent className="h-56">
@@ -453,11 +432,11 @@ export function DashboardClient({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Recent Journals</CardTitle>
+              <CardTitle>Recent journals</CardTitle>
               <CardDescription>Your latest study sessions</CardDescription>
             </div>
             <Link href="/journal" className="text-xs font-medium text-primary hover:underline">
-              View All →
+              View all →
             </Link>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -469,11 +448,11 @@ export function DashboardClient({
               recentJournals.map((j) => (
                 <div
                   key={j.id}
-                  className="rounded-xl border border-border bg-background/60 p-3.5 space-y-2"
+                  className="rounded-md border border-border bg-background/60 p-3.5 space-y-2"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-foreground">{j.studyDate}</span>
-                    <span className="text-muted-foreground tabular-nums">
+                    <span className="font-mono font-semibold text-foreground">{j.studyDate}</span>
+                    <span className="text-muted-foreground font-mono tabular-nums">
                       {formatMinutesToHoursText(j.totalStudyMinutes)} · {j.lessons.length} lessons
                     </span>
                   </div>
@@ -500,8 +479,8 @@ export function DashboardClient({
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <RotateCcw className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                Revision Queue
+                <RotateCcw className="h-4 w-4 text-amber-500" />
+                Revision queue
               </CardTitle>
               <CardDescription>Topics due for review</CardDescription>
             </div>
@@ -518,7 +497,7 @@ export function DashboardClient({
               revisionQueue.map((rev) => (
                 <div
                   key={rev.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/60 px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-md border border-border bg-background/60 px-3.5 py-2.5"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">{rev.lessonTitle}</p>
@@ -539,12 +518,11 @@ export function DashboardClient({
       {/* Achievements */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            Achievements ({unlockedCount}/{achievements.length})
+          <CardTitle>
+            Milestones ({unlockedCount}/{achievements.length})
           </CardTitle>
           <CardDescription>
-            Automatically unlocked through study consistency and completed lessons
+            Unlocked automatically through study consistency and completed lessons
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -552,28 +530,21 @@ export function DashboardClient({
             <div
               key={ach.id}
               className={cn(
-                "rounded-xl border p-3.5 flex items-start gap-3 transition-colors",
+                "rounded-md border p-3.5 flex items-start justify-between gap-3 transition-colors",
                 ach.unlocked
-                  ? "border-blue-200 bg-blue-50/70 dark:border-blue-500/35 dark:bg-blue-500/10"
-                  : "border-border bg-secondary/30 opacity-65"
+                  ? "border-primary/40 bg-primary/5"
+                  : "border-border bg-secondary/25 opacity-60"
               )}
             >
-              <div
-                className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-                  ach.unlocked
-                    ? "bg-blue-600 text-white"
-                    : "bg-secondary text-muted-foreground"
-                )}
-              >
-                <Sparkles className="h-4 w-4" />
-              </div>
               <div className="min-w-0">
                 <p className="text-sm font-medium">{ach.name}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {ach.description}
                 </p>
               </div>
+              <Badge variant={ach.unlocked ? "default" : "outline"} className="shrink-0">
+                {ach.unlocked ? "Unlocked" : "Locked"}
+              </Badge>
             </div>
           ))}
         </CardContent>
@@ -582,34 +553,32 @@ export function DashboardClient({
   );
 }
 
-function StatCard({
+function MetricCell({
   label,
   value,
   sub,
-  icon,
-  iconBg,
+  mono,
 }: {
   label: string;
   value: string;
   sub: string;
-  icon: React.ReactNode;
-  iconBg: string;
+  mono?: boolean;
 }) {
   return (
-    <Card className="hover:shadow-sm transition-shadow">
-      <CardContent className="p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-muted-foreground">{label}</span>
-          <div className={cn("flex h-7 w-7 items-center justify-center rounded-lg", iconBg)}>
-            {icon}
-          </div>
-        </div>
-        <div className="mt-2.5 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums">
-          {value}
-        </div>
-        <div className="mt-1 text-xs text-muted-foreground">{sub}</div>
-      </CardContent>
-    </Card>
+    <div className="p-4 sm:p-5">
+      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </div>
+      <div
+        className={cn(
+          "mt-2 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums",
+          mono && "font-mono"
+        )}
+      >
+        {value}
+      </div>
+      <div className="mt-1 text-xs text-muted-foreground">{sub}</div>
+    </div>
   );
 }
 

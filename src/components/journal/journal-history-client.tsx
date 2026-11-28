@@ -194,7 +194,7 @@ export function JournalHistoryClient({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Personal Study Journal
+            Personal study journal
           </h1>
           <p className="text-sm text-muted-foreground">
             Private archive of your lessons, reflections, and daily study sessions.
@@ -216,12 +216,12 @@ export function JournalHistoryClient({
             <FileText className="h-4 w-4" />
             Export PDF
           </Button>
-          <div className="flex rounded-lg border border-border bg-card p-0.5">
+          <div className="flex rounded-md border border-border bg-card p-0.5">
             <button
               type="button"
               onClick={() => setViewMode("timeline")}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium",
+                "flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium",
                 viewMode === "timeline"
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground"
@@ -234,7 +234,7 @@ export function JournalHistoryClient({
               type="button"
               onClick={() => setViewMode("calendar")}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium",
+                "flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium",
                 viewMode === "calendar"
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground"
@@ -263,9 +263,9 @@ export function JournalHistoryClient({
             aria-label="Filter by subject"
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
           >
-            <option value="">All Subjects</option>
+            <option value="">All subjects</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -276,13 +276,13 @@ export function JournalHistoryClient({
             aria-label="Filter by understanding status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
           >
-            <option value="">All Learning Statuses</option>
+            <option value="">All learning statuses</option>
             <option value="STUDIED">Studied</option>
             <option value="UNDERSTOOD">Understood</option>
             <option value="PARTIALLY_UNDERSTOOD">Partially understood</option>
-            <option value="DIFFICULT_NEEDS_REVISION">Difficult / Needs Revision</option>
+            <option value="DIFFICULT_NEEDS_REVISION">Difficult / needs revision</option>
           </select>
           <div className="flex gap-2">
             <Input
@@ -314,7 +314,7 @@ export function JournalHistoryClient({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Study Calendar</CardTitle>
+              <CardTitle>Study calendar</CardTitle>
               <CardDescription>Tap a highlighted day to view its logs</CardDescription>
             </div>
             <Input
@@ -335,7 +335,7 @@ export function JournalHistoryClient({
             <div className="grid grid-cols-7 gap-1.5">
               {calendarDays.map((cell, idx) =>
                 cell.day === null ? (
-                  <div key={`empty-${idx}`} className="h-16 sm:h-20 rounded-xl" />
+                  <div key={`empty-${idx}`} className="h-16 sm:h-20 rounded-md" />
                 ) : (
                   <button
                     key={cell.dateKey}
@@ -347,15 +347,15 @@ export function JournalHistoryClient({
                       }
                     }}
                     className={cn(
-                      "h-16 sm:h-20 rounded-xl border p-1.5 text-left flex flex-col justify-between transition-colors",
+                      "h-16 sm:h-20 rounded-md border p-1.5 text-left flex flex-col justify-between transition-colors",
                       cell.entries.length > 0
-                        ? "border-emerald-300 bg-emerald-50 hover:bg-emerald-100/80 dark:border-emerald-500/40 dark:bg-emerald-500/15"
+                        ? "border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20"
                         : "border-border bg-secondary/20 text-muted-foreground"
                     )}
                   >
-                    <span className="text-xs font-medium">{cell.day}</span>
+                    <span className="text-xs font-mono font-medium">{cell.day}</span>
                     {cell.entries.length > 0 && (
-                      <span className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 truncate">
+                      <span className="text-[10px] font-mono font-semibold text-emerald-500 truncate">
                         {cell.entries.reduce((s, e) => s + e.lessons.length, 0)} les
                       </span>
                     )}
@@ -372,7 +372,7 @@ export function JournalHistoryClient({
         {filtered.length === 0 ? (
           <Card className="border-dashed">
             <CardContent className="p-8 text-center space-y-2">
-              <Filter className="h-7 w-7 mx-auto text-muted-foreground" />
+              <Filter className="h-6 w-6 mx-auto text-muted-foreground" />
               <p className="text-sm font-medium">No matching journal entries</p>
               <p className="text-xs text-muted-foreground">
                 Log a new study session or adjust your active filters.
@@ -389,13 +389,13 @@ export function JournalHistoryClient({
                 <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <CardTitle className="text-base">{entry.studyDate}</CardTitle>
+                      <CardTitle className="text-base font-mono">{entry.studyDate}</CardTitle>
                       <Badge variant="outline">
                         <Clock className="h-3 w-3" />
                         {formatMinutesToHoursText(entry.totalStudyMinutes)}
                       </Badge>
                       {entry.countsForStreak && (
-                        <Badge variant="success">Streak Day</Badge>
+                        <Badge variant="success">Streak day</Badge>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-1.5 mt-2">
@@ -405,11 +405,11 @@ export function JournalHistoryClient({
                           <span
                             key={name}
                             className={cn(
-                              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+                              "inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-medium",
                               tone.pill
                             )}
                           >
-                            <span className={cn("h-1.5 w-1.5 rounded-full", tone.dot)} />
+                            <span className={cn("h-1.5 w-1.5 rounded-sm", tone.dot)} />
                             {name}
                           </span>
                         );
@@ -435,7 +435,7 @@ export function JournalHistoryClient({
                       {entry.lessons.map((l) => (
                         <div
                           key={l.id}
-                          className="flex items-center gap-2 rounded-lg border border-border bg-background/70 px-2.5 py-1.5 text-xs"
+                          className="flex items-center gap-2 rounded-md border border-border bg-background/70 px-2.5 py-1.5 text-xs"
                         >
                           <span className="font-medium">{l.title}</span>
                           <StatusPill status={l.learningStatus} />
@@ -447,28 +447,28 @@ export function JournalHistoryClient({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                     {entry.understoodNotes && (
                       <ReflectionBlock
-                        title="What I Understood"
+                        title="What I understood"
                         text={entry.understoodNotes}
                         tone="emerald"
                       />
                     )}
                     {entry.difficultNotes && (
                       <ReflectionBlock
-                        title="What I Found Difficult"
+                        title="What I found difficult"
                         text={entry.difficultNotes}
                         tone="amber"
                       />
                     )}
                     {entry.revisionNotes && (
                       <ReflectionBlock
-                        title="What I Need to Revise"
+                        title="What I need to revise"
                         text={entry.revisionNotes}
                         tone="blue"
                       />
                     )}
                     {entry.additionalNotes && (
                       <ReflectionBlock
-                        title="Additional Notes"
+                        title="Additional notes"
                         text={entry.additionalNotes}
                         tone="slate"
                       />
@@ -489,7 +489,7 @@ export function JournalHistoryClient({
                               href={`/api/attachments/${att.id}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="group rounded-xl border border-border overflow-hidden bg-background hover:border-primary/50 transition-colors"
+                              className="group rounded-md border border-border overflow-hidden bg-background hover:border-primary/50 transition-colors"
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
@@ -508,10 +508,10 @@ export function JournalHistoryClient({
                               href={`/api/attachments/${att.id}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background/70 px-3 py-2.5 text-xs hover:border-primary/50 transition-colors"
+                              className="flex items-center justify-between gap-2 rounded-md border border-border bg-background/70 px-3 py-2.5 text-xs hover:border-primary/50 transition-colors"
                             >
                               <div className="flex items-center gap-2 min-w-0">
-                                <FileText className="h-4 w-4 text-rose-600 shrink-0" />
+                                <FileText className="h-4 w-4 text-rose-500 shrink-0" />
                                 <span className="truncate font-medium">{att.fileName}</span>
                               </div>
                               <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
@@ -542,16 +542,16 @@ function ReflectionBlock({
 }) {
   const toneClass = {
     emerald:
-      "border-emerald-200 bg-emerald-50/60 dark:border-emerald-500/25 dark:bg-emerald-950/20",
+      "border-emerald-500/25 bg-emerald-500/5",
     amber:
-      "border-amber-200 bg-amber-50/60 dark:border-amber-500/25 dark:bg-amber-950/20",
+      "border-amber-500/25 bg-amber-500/5",
     blue:
-      "border-blue-200 bg-blue-50/60 dark:border-blue-500/25 dark:bg-blue-950/20",
+      "border-primary/25 bg-primary/5",
     slate: "border-border bg-secondary/40",
   }[tone];
 
   return (
-    <div className={cn("rounded-xl border p-3.5 space-y-1", toneClass)}>
+    <div className={cn("rounded-md border p-3.5 space-y-1", toneClass)}>
       <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
         {title}
       </div>

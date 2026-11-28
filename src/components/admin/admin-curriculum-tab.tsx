@@ -264,8 +264,8 @@ export function AdminCurriculumTab({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">
-            Dynamic Curriculum ({subjects.length} Subjects · {totalLessons} Lessons)
+          <h2 className="text-lg font-medium">
+            Dynamic curriculum ({subjects.length} subjects · {totalLessons} lessons)
           </h2>
           <p className="text-xs text-muted-foreground">
             Archiving keeps historical student study logs intact while hiding items from active selection.
@@ -276,9 +276,9 @@ export function AdminCurriculumTab({
             aria-label="Filter curriculum by study group"
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
-            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium"
+            className="h-9 rounded-md border border-input bg-card px-3 text-xs font-medium"
           >
-            <option value="ALL">All Groups</option>
+            <option value="ALL">All groups</option>
             {groups.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
@@ -296,10 +296,10 @@ export function AdminCurriculumTab({
 
       {msg && (
         <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
+          className={`rounded-md border px-4 py-3 text-sm ${
             msg.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
           }`}
         >
           {msg.text}
@@ -310,16 +310,16 @@ export function AdminCurriculumTab({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Add Subject</CardTitle>
+            <CardTitle className="text-sm">Add subject</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreateSubject} className="space-y-2.5">
               <select
                 value={newSubjectGroupId}
                 onChange={(e) => setNewSubjectGroupId(e.target.value)}
-                className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs"
+                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs"
               >
-                <option value="">Shared (All Groups)</option>
+                <option value="">Shared (all groups)</option>
                 {groups.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.name}
@@ -327,7 +327,7 @@ export function AdminCurriculumTab({
                 ))}
               </select>
               <Input
-                placeholder="Subject Name (e.g. DATA STRUCTURES)"
+                placeholder="Subject name (e.g. DATA STRUCTURES)"
                 value={newSubjectName}
                 onChange={(e) => setNewSubjectName(e.target.value)}
                 required
@@ -339,7 +339,7 @@ export function AdminCurriculumTab({
               />
               <Button type="submit" size="sm" className="w-full">
                 <Plus className="h-3.5 w-3.5" />
-                Add Subject
+                Add subject
               </Button>
             </form>
           </CardContent>
@@ -347,7 +347,7 @@ export function AdminCurriculumTab({
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Add Lesson</CardTitle>
+            <CardTitle className="text-sm">Add lesson</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreateLesson} className="space-y-2.5">

@@ -113,11 +113,11 @@ export function AdminWhatsAppTab({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/20 dark:text-amber-200/90">
-        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+      <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-4 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-200/90">
+        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-500" />
         <div>
           <p className="font-semibold text-amber-950 dark:text-amber-200">
-            Unofficial WhatsApp Web Notice (Baileys)
+            Unofficial WhatsApp Web notice (Baileys)
           </p>
           <p className="mt-0.5">
             The standalone WhatsApp bot uses Baileys (WhatsApp Web protocol), which is not officially supported by Meta/WhatsApp, may disconnect occasionally, and carries account-ban risk if abused. For high-reliability official deployments, replace the bot transport with the approved WhatsApp Business Cloud API.
@@ -127,10 +127,10 @@ export function AdminWhatsAppTab({
 
       {msg && (
         <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
+          className={`rounded-md border px-4 py-3 text-sm ${
             msg.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
           }`}
         >
           {msg.text}
@@ -144,11 +144,11 @@ export function AdminWhatsAppTab({
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
                 {botStatus.connected ? (
-                  <Wifi className="h-4 w-4 text-emerald-400" />
+                  <Wifi className="h-4 w-4 text-emerald-500" />
                 ) : (
-                  <WifiOff className="h-4 w-4 text-amber-400" />
+                  <WifiOff className="h-4 w-4 text-amber-500" />
                 )}
-                WhatsApp Bot Connection
+                WhatsApp bot connection
               </CardTitle>
               <CardDescription>
                 State: <span className="font-mono">{botStatus.state}</span>
@@ -175,11 +175,11 @@ export function AdminWhatsAppTab({
           </CardHeader>
           <CardContent className="space-y-4">
             {botStatus.connected ? (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-200">
                 WhatsApp session is authenticated and ready to deliver scheduled reminders.
               </div>
             ) : botStatus.qrDataUrl ? (
-              <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-white p-4 text-slate-900">
+              <div className="flex flex-col items-center gap-3 rounded-md border border-border bg-white p-4 text-slate-900">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={botStatus.qrDataUrl}
@@ -191,7 +191,7 @@ export function AdminWhatsAppTab({
                 </p>
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-border p-6 text-center space-y-2 text-sm text-muted-foreground">
+              <div className="rounded-md border border-dashed border-border p-6 text-center space-y-2 text-sm text-muted-foreground">
                 <QrCode className="h-7 w-7 mx-auto" />
                 <p>
                   {botStatus.error ||
