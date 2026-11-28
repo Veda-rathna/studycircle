@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 25% 98%;
+    --foreground: 222 35% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 35% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 35% 12%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 24% 94%;
+    --secondary-foreground: 222 25% 24%;
+    --muted: 214 22% 95%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 214 95% 94%;
+    --accent-foreground: 221 83% 40%;
+    --destructive: 348 80% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 20% 89%;
+    --input: 216 20% 86%;
+    --ring: 221 83% 53%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222 24% 8%;
+    --foreground: 210 30% 95%;
+    --card: 222 22% 11%;
+    --card-foreground: 210 30% 95%;
+    --popover: 222 22% 12%;
+    --popover-foreground: 210 30% 95%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 35% 10%;
+    --secondary: 220 18% 16%;
+    --secondary-foreground: 210 25% 88%;
+    --muted: 220 18% 16%;
+    --muted-foreground: 215 16% 64%;
+    --accent: 221 40% 20%;
+    --accent-foreground: 214 95% 82%;
+    --destructive: 348 75% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 16% 20%;
+    --input: 220 16% 22%;
+    --ring: 217 91% 60%;
+  }
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html,
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(215 16% 78%);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: hsl(220 16% 28%);
+}

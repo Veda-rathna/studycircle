@@ -1,0 +1,315 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+enum LearningStatus {
+  STUDIED
+  UNDERSTOOD
+  PARTIALLY_UNDERSTOOD
+  DIFFICULT_NEEDS_REVISION
+}
+
+enum RevisionStatus {
+  PENDING
+  COMPLETED
+}
+
+enum XPTransactionType {
+  DAILY_SUBMISSION
+  NEW_LESSON
+  MEANINGFUL_REFLECTION
+  REVISION_COMPLETED
+  STREAK_7_BONUS
+  STREAK_30_BONUS
+  ADMIN_ADJUSTMENT
+}
+
+enum WhatsAppMessageType {
+  DAILY_REMINDER
+  FOLLOWUP_REMINDER
+  DAILY_SUMMARY
+  TEST_MESSAGE
+}
+
+enum MessageDeliveryStatus {
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum LeaderboardMetric {
+  XP
+  LESSONS
+  STREAK
+  STUDY_HOURS
+}
+
+enum SnapshotPeriodType {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+model User {
+  id                String                  @id @default(cuid())
+  name              String
+  email             String                  @unique
+  username          String                  @unique
+  passwordHash      String
+  role              Role                    @default(STUDENT)
+  avatar            String?
+  bio               String?
+  weeklyGoalLessons Int                     @default(10)
+  weeklyGoalHours   Int                     @default(14)
+  isActive          Boolean                 @default(true)
+  totalXp           Int                     @default(0)
+  currentStreak     Int                     @default(0)
+  longestStreak     Int                     @default(0)
+  lastStreakDate    DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  journals          StudyJournal[]
+  lessonProgress    StudentLessonProgress[]
+  revisionTasks     RevisionTask[]
+  xpTransactions    XPTransaction[]
+  achievements      UserAchievement[]
+  auditLogs         AuditLog[]              @relation("AuditActor")
+
+  @@index([role, isActive])
+  @@index([totalXp(sort: Desc)])
+}
+
+model InvitationCode {
+  id         String    @id @default(cuid())
+  code       String    @unique
+  role       Role      @default(STUDENT)
+  expiresAt  DateTime?
+  maxUses    Int       @default(1)
+  usageCount Int       @default(0)
+  isActive   Boolean   @default(true)
+  createdBy  String?
+  createdAt  DateTime  @default(now())
+}
+
+model Subject {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  lessons      Lesson[]
+
+  @@index([isActive, displayOrder])
+}
+
+model Lesson {
+  id           String                  @id @default(cuid())
+  subjectId    String
+  title        String
+  displayOrder Int                     @default(0)
+  isActive     Boolean                 @default(true)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  subject         Subject                 @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  journalLessons  JournalLesson[]
+  studentProgress StudentLessonProgress[]
+  revisionTasks   RevisionTask[]
+
+  @@index([subjectId, displayOrder])
+  @@index([isActive])
+}
+
+model StudyJournal {
+  id                String          @id @default(cuid())
+  userId            String
+  studyDate         DateTime
+  totalStudyMinutes Int             @default(0)
+  sessionNotes      String?
+  understoodNotes   String?
+  difficultNotes    String?
+  revisionNotes     String?
+  additionalNotes   String?
+  countsForStreak   Boolean         @default(true)
+  submittedAt       DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  user              User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  lessons           JournalLesson[]
+
+  @@index([userId, studyDate(sort: Desc)])
+  @@index([studyDate])
+}
+
+model JournalLesson {
+  id             String         @id @default(cuid())
+  journalId      String
+  lessonId       String
+  learningStatus LearningStatus @default(STUDIED)
+  createdAt      DateTime       @default(now())
+
+  journal        StudyJournal   @relation(fields: [journalId], references: [id], onDelete: Cascade)
+  lesson         Lesson         @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+
+  @@unique([journalId, lessonId])
+  @@index([lessonId])
+}
+
+model StudentLessonProgress {
+  id             String         @id @default(cuid())
+  userId         String
+  lessonId       String
+  latestStatus   LearningStatus
+  timesStudied   Int            @default(1)
+  firstStudiedAt DateTime       @default(now())
+  lastStudiedAt  DateTime       @updatedAt
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  lesson         Lesson         @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, lessonId])
+  @@index([userId, latestStatus])
+}
+
+model RevisionTask {
+  id            String         @id @default(cuid())
+  userId        String
+  lessonId      String
+  notes         String?
+  scheduledDate DateTime
+  completedAt   DateTime?
+  status        RevisionStatus @default(PENDING)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  lesson        Lesson         @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status, scheduledDate])
+}
+
+model XPTransaction {
+  id              String            @id @default(cuid())
+  userId          String
+  points          Int
+  transactionType XPTransactionType
+  referenceId     String
+  description     String
+  createdAt       DateTime          @default(now())
+
+  user            User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, transactionType, referenceId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([createdAt])
+}
+
+model Achievement {
+  id            String            @id @default(cuid())
+  slug          String            @unique
+  name          String
+  description   String
+  icon          String
+  criteriaType  String
+  criteriaValue Int
+  createdAt     DateTime          @default(now())
+
+  users         UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  achievementId String
+  awardedAt     DateTime    @default(now())
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@index([userId, awardedAt(sort: Desc)])
+}
+
+model WhatsAppConfiguration {
+  id           String   @id @default("default")
+  groupId      String?
+  groupName    String?
+  reminderTime String   @default("20:00")
+  followupTime String   @default("21:00")
+  summaryTime  String   @default("22:30")
+  isEnabled    Boolean  @default(true)
+  sendSummary  Boolean  @default(true)
+  appBaseUrl   String   @default("http://localhost:3000")
+  updatedAt    DateTime @updatedAt
+}
+
+model WhatsAppMessageLog {
+  id             String                @id @default(cuid())
+  messageType    WhatsAppMessageType
+  recipientGroup String
+  messageBody    String?
+  status         MessageDeliveryStatus
+  sentAt         DateTime              @default(now())
+  errorMessage   String?
+
+  @@index([sentAt(sort: Desc)])
+}
+
+model SystemSettings {
+  id                     String            @id @default("default")
+  courseName             String            @default("Arise Recorded Lectures")
+  timezone               String            @default("Asia/Kolkata")
+  dailyCutoffHour        Int               @default(23)
+  dailyCutoffMinute      Int               @default(59)
+  allowBackdating        Boolean           @default(false)
+  editWindowHours        Int               @default(24)
+  leaderboardMetric      LeaderboardMetric @default(XP)
+  xpDailySubmission      Int               @default(10)
+  xpNewLesson            Int               @default(5)
+  xpMeaningfulReflection Int               @default(5)
+  xpRevisionCompleted    Int               @default(5)
+  xpStreak7Bonus         Int               @default(25)
+  xpStreak30Bonus        Int               @default(100)
+  minReflectionLength    Int               @default(20)
+  weeklyReportDay        Int               @default(0)
+  updatedAt              DateTime          @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+}
+
+model LeaderboardSnapshot {
+  id         String             @id @default(cuid())
+  periodType SnapshotPeriodType
+  periodKey  String
+  rankings   Json
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@unique([periodType, periodKey])
+}

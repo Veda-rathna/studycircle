@@ -1,0 +1,81 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: studycircle-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: file:/app/data/studycircle.db
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?NEXTAUTH_SECRET is required}
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      BOT_API_SECRET: ${BOT_API_SECRET:?BOT_API_SECRET is required}
+      WHATSAPP_BOT_URL: http://whatsapp-bot:3001
+      WHATSAPP_GROUP_ID: ${WHATSAPP_GROUP_ID:-}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-StudyCircle Admin}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@studycircle.local}
+      SEED_ADMIN_USERNAME: ${SEED_ADMIN_USERNAME:-admin}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-ChangeMeAdmin123!}
+    volumes:
+      - studycircle_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - studycircle_net
+
+  whatsapp-bot:
+    build:
+      context: ./whatsapp-bot
+      dockerfile: Dockerfile
+    container_name: studycircle-whatsapp-bot
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      APP_INTERNAL_URL: http://web:3000
+      BOT_API_SECRET: ${BOT_API_SECRET:?BOT_API_SECRET is required}
+      BOT_PORT: 3001
+      WHATSAPP_AUTH_DIR: /app/auth_info
+      WHATSAPP_GROUP_ID: ${WHATSAPP_GROUP_ID:-}
+      WHATSAPP_REMINDER_CRON: ${WHATSAPP_REMINDER_CRON:-0 20 * * *}
+      WHATSAPP_FOLLOWUP_CRON: ${WHATSAPP_FOLLOWUP_CRON:-0 21 * * *}
+      WHATSAPP_SUMMARY_CRON: ${WHATSAPP_SUMMARY_CRON:-30 22 * * *}
+      WHATSAPP_TIMEZONE: ${WHATSAPP_TIMEZONE:-Asia/Kolkata}
+    volumes:
+      - whatsapp_auth:/app/auth_info
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    networks:
+      - studycircle_net
+
+  # Optional Cloudflare Tunnel for external HTTPS access without opening router ports.
+  # Start with: docker compose --profile cloudflare up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: studycircle-cloudflared
+    profiles: ["cloudflare"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - studycircle_net
+
+volumes:
+  studycircle_data:
+  whatsapp_auth:
+
+networks:
+  studycircle_net:
+    driver: bridge
