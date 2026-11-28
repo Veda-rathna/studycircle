@@ -74,6 +74,10 @@ export async function GET(request: Request) {
     where,
     orderBy: [{ studyDate: "desc" }, { submittedAt: "desc" }],
     include: {
+      attachments: {
+        select: { id: true, fileName: true, mimeType: true, sizeBytes: true },
+        orderBy: { createdAt: "asc" },
+      },
       lessons: {
         include: {
           lesson: {
@@ -108,6 +112,7 @@ export async function GET(request: Request) {
       submittedAt: j.submittedAt.toISOString(),
       updatedAt: j.updatedAt.toISOString(),
       canEdit: ageHours <= editWindowHours,
+      attachments: j.attachments,
       lessons: j.lessons.map((jl) => ({
         id: jl.id,
         lessonId: jl.lessonId,

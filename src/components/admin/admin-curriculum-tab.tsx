@@ -16,9 +16,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import type { StudyGroupRow } from "./admin-groups-tab";
 
 export interface AdminCurriculumSubject {
   id: string;
+  groupId: string | null;
+  groupName: string | null;
   name: string;
   description: string | null;
   displayOrder: number;
@@ -35,12 +38,18 @@ export interface AdminCurriculumSubject {
 
 export function AdminCurriculumTab({
   initialSubjects,
+  groups,
 }: {
   initialSubjects: AdminCurriculumSubject[];
+  groups: StudyGroupRow[];
 }) {
   const [subjects, setSubjects] = useState(initialSubjects);
+  const [groupFilter, setGroupFilter] = useState<string>("ALL");
   const [newSubjectName, setNewSubjectName] = useState("");
   const [newSubjectDesc, setNewSubjectDesc] = useState("");
+  const [newSubjectGroupId, setNewSubjectGroupId] = useState<string>(
+    groups[0]?.id ?? ""
+  );
 
   const [newLessonTitle, setNewLessonTitle] = useState("");
   const [targetSubjectId, setTargetSubjectId] = useState(
@@ -48,6 +57,7 @@ export function AdminCurriculumTab({
   );
 
   const [csvInput, setCsvInput] = useState("");
+  const [csvGroupId, setCsvGroupId] = useState<string>(groups[0]?.id ?? "");
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
@@ -77,6 +87,7 @@ export function AdminCurriculumTab({
         action: "create_subject",
         name: newSubjectName,
         description: newSubjectDesc,
+        groupId: newSubjectGroupId || null,
       }),
     });
     const data = await res.json();
@@ -121,6 +132,7 @@ export function AdminCurriculumTab({
       body: JSON.stringify({
         action: "bulk_import_csv",
         csv: csvInput,
+        groupId: csvGroupId || null,
       }),
     });
     const data = await res.json();
@@ -259,12 +271,27 @@ export function AdminCurriculumTab({
             Archiving keeps historical student study logs intact while hiding items from active selection.
           </p>
         </div>
-        <a href="/api/admin/curriculum?export=csv">
-          <Button variant="outline" size="sm">
-            <Download className="h-4 w-4" />
-            Export Curriculum CSV
-          </Button>
-        </a>
+        <div className="flex items-center gap-2">
+          <select
+            aria-label="Filter curriculum by study group"
+            value={groupFilter}
+            onChange={(e) => setGroupFilter(e.target.value)}
+            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium"
+          >
+            <option value="ALL">All Groups</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+          <a href="/api/admin/curriculum?export=csv">
+            <Button variant="outline" size="sm">
+              <Download className="h-4 w-4" />
+              Export CSV
+            </Button>
+          </a>
+        </div>
       </div>
 
       {msg && (
@@ -287,8 +314,20 @@ export function AdminCurriculumTab({
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreateSubject} className="space-y-2.5">
+              <select
+                value={newSubjectGroupId}
+                onChange={(e) => setNewSubjectGroupId(e.target.value)}
+                className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs"
+              >
+                <option value="">Shared (All Groups)</option>
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
               <Input
-                placeholder="Subject Name (e.g. PHARMACOLOGY)"
+                placeholder="Subject Name (e.g. DATA STRUCTURES)"
                 value={newSubjectName}
                 onChange={(e) => setNewSubjectName(e.target.value)}
                 required
@@ -346,6 +385,18 @@ export function AdminCurriculumTab({
           </CardHeader>
           <CardContent>
             <form onSubmit={handleBulkImport} className="space-y-2.5">
+              <select
+                value={csvGroupId}
+                onChange={(e) => setCsvGroupId(e.target.value)}
+                className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs"
+              >
+                <option value="">Shared (All Groups)</option>
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
               <Textarea
                 className="min-h-[76px] text-xs font-mono"
                 placeholder={"Subject,Lesson\nANATOMY,Anatomy 5th Oct Part 1"}
@@ -364,7 +415,9 @@ export function AdminCurriculumTab({
 
       {/* Subjects & Lessons List */}
       <div className="space-y-4">
-        {subjects.map((subject, sIdx) => (
+        {subjects
+          .filter((s) => groupFilter === "ALL" || s.groupId === groupFilter)
+          .map((subject, sIdx) => (
           <Card key={subject.id} className={!subject.isActive ? "opacity-70" : undefined}>
             <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               {editingSubjectId === subject.id ? (
@@ -386,8 +439,11 @@ export function AdminCurriculumTab({
                   </Button>
                 </div>
               ) : (
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <CardTitle className="text-base">{subject.name}</CardTitle>
+                  {subject.groupName && (
+                    <Badge variant="default">{subject.groupName}</Badge>
+                  )}
                   <Badge variant={subject.isActive ? "success" : "outline"}>
                     {subject.isActive ? "Active" : "Archived"}
                   </Badge>

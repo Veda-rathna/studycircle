@@ -60,12 +60,20 @@ export const updateRevisionSchema = z.object({
   status: z.enum(["PENDING", "COMPLETED"]).optional(),
   scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   notes: z.string().max(1000).optional(),
+  nextIntervalDays: z.number().int().min(1).max(90).optional(),
 });
 
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(80),
   bio: z.string().max(300).optional().default(""),
   avatar: z.string().max(255).optional().nullable(),
+  examName: z.string().max(100).optional().default(""),
+  examDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .or(z.literal(""))
+    .optional()
+    .default(""),
   weeklyGoalLessons: z.number().int().min(1).max(100),
   weeklyGoalHours: z.number().int().min(1).max(120),
 });
@@ -73,6 +81,14 @@ export const updateProfileSchema = z.object({
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1),
   newPassword: z.string().min(8).max(128),
+});
+
+export const studyGroupSchema = z.object({
+  name: z.string().trim().min(2, "Group name is required").max(80),
+  category: z.string().trim().min(2).max(40).default("General"),
+  description: z.string().max(300).optional().default(""),
+  whatsappGroupId: z.string().max(120).optional().nullable(),
+  isActive: z.boolean().optional(),
 });
 
 export const adminCreateUserSchema = z.object({
@@ -85,12 +101,14 @@ export const adminCreateUserSchema = z.object({
     .regex(/^[a-z0-9_.-]{3,30}$/),
   password: z.string().min(8).max(128),
   role: z.nativeEnum(Role).default(Role.STUDENT),
+  groupId: z.string().optional().nullable(),
 });
 
 export const adminUpdateUserSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   email: z.string().trim().toLowerCase().email().optional(),
   role: z.nativeEnum(Role).optional(),
+  groupId: z.string().optional().nullable(),
   isActive: z.boolean().optional(),
   resetPassword: z.string().min(8).max(128).optional(),
 });
@@ -99,10 +117,12 @@ export const createInviteSchema = z.object({
   maxUses: z.number().int().min(1).max(100).default(1),
   expiresInDays: z.number().int().min(1).max(90).optional(),
   role: z.nativeEnum(Role).default(Role.STUDENT),
+  groupId: z.string().optional().nullable(),
 });
 
 export const subjectInputSchema = z.object({
   name: z.string().trim().min(2).max(120),
+  groupId: z.string().optional().nullable(),
   description: z.string().max(500).optional().default(""),
   displayOrder: z.number().int().min(0).optional(),
   isActive: z.boolean().optional(),

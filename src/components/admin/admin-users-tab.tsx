@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { formatMinutesToHoursText } from "@/lib/time";
+import type { StudyGroupRow } from "./admin-groups-tab";
 
 export interface AdminUserRow {
   id: string;
@@ -14,6 +15,8 @@ export interface AdminUserRow {
   email: string;
   username: string;
   role: "ADMIN" | "STUDENT";
+  groupId: string | null;
+  groupName: string | null;
   isActive: boolean;
   totalXp: number;
   currentStreak: number;
@@ -28,6 +31,8 @@ export interface InviteRow {
   id: string;
   code: string;
   role: "ADMIN" | "STUDENT";
+  groupId: string | null;
+  groupName: string | null;
   maxUses: number;
   usageCount: number;
   isActive: boolean;
@@ -38,9 +43,11 @@ export interface InviteRow {
 export function AdminUsersTab({
   initialUsers,
   initialInvites,
+  groups,
 }: {
   initialUsers: AdminUserRow[];
   initialInvites: InviteRow[];
+  groups: StudyGroupRow[];
 }) {
   const [users, setUsers] = useState(initialUsers);
   const [invites, setInvites] = useState(initialInvites);
@@ -51,11 +58,13 @@ export function AdminUsersTab({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<"STUDENT" | "ADMIN">("STUDENT");
+  const [groupId, setGroupId] = useState<string>(groups[0]?.id ?? "");
   const [creating, setCreating] = useState(false);
 
   // Invite code state
   const [inviteMaxUses, setInviteMaxUses] = useState(5);
   const [inviteExpiryDays, setInviteExpiryDays] = useState(14);
+  const [inviteGroupId, setInviteGroupId] = useState<string>(groups[0]?.id ?? "");
   const [creatingInvite, setCreatingInvite] = useState(false);
 
   // Password reset inline modal/input
@@ -87,7 +96,7 @@ export function AdminUsersTab({
     const res = await fetch("/api/admin/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, username, email, password, role }),
+      body: JSON.stringify({ name, username, email, password, role, groupId: groupId || null }),
     });
     const data = await res.json();
     if (res.ok) {
@@ -135,6 +144,18 @@ export function AdminUsersTab({
     }
   }
 
+  async function handleChangeGroup(u: AdminUserRow, nextGroupId: string) {
+    const res = await fetch(`/api/admin/users/${u.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ groupId: nextGroupId || null }),
+    });
+    if (res.ok) {
+      setMsg({ type: "ok", text: `Updated study group for ${u.name}.` });
+      await reloadUsersAndInvites();
+    }
+  }
+
   async function handleResetPassword(e: React.FormEvent) {
     e.preventDefault();
     if (!resetUserId || resetPasswordValue.length < 8) return;
@@ -163,6 +184,7 @@ export function AdminUsersTab({
         maxUses: Number(inviteMaxUses),
         expiresInDays: Number(inviteExpiryDays),
         role: "STUDENT",
+        groupId: inviteGroupId || null,
       }),
     });
     if (res.ok) {
@@ -249,15 +271,32 @@ export function AdminUsersTab({
                   </select>
                 </div>
               </div>
-              <div className="space-y-1">
-                <Label>Temporary Password (min 8 chars)</Label>
-                <Input
-                  type="password"
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label>Study Group</Label>
+                  <select
+                    value={groupId}
+                    onChange={(e) => setGroupId(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="">All / Unassigned</option>
+                    {groups.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <Label>Temporary Password (min 8 chars)</Label>
+                  <Input
+                    type="password"
+                    minLength={8}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
               </div>
               <Button type="submit" disabled={creating}>
                 {creating && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -279,7 +318,22 @@ export function AdminUsersTab({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <form onSubmit={handleCreateInvite} className="grid grid-cols-3 gap-2.5 items-end">
+            <form onSubmit={handleCreateInvite} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
+              <div className="space-y-1 col-span-2 sm:col-span-1">
+                <Label>Group</Label>
+                <select
+                  value={inviteGroupId}
+                  onChange={(e) => setInviteGroupId(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-input bg-background px-2 text-xs"
+                >
+                  <option value="">Any Group</option>
+                  {groups.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div className="space-y-1">
                 <Label>Max Uses</Label>
                 <Input
@@ -291,7 +345,7 @@ export function AdminUsersTab({
                 />
               </div>
               <div className="space-y-1">
-                <Label>Expires (Days)</Label>
+                <Label>Days</Label>
                 <Input
                   type="number"
                   min={1}
@@ -316,7 +370,7 @@ export function AdminUsersTab({
                       {inv.code}
                     </span>
                     <span className="ml-2 text-muted-foreground">
-                      {inv.usageCount}/{inv.maxUses} used
+                      {inv.usageCount}/{inv.maxUses} used{inv.groupName ? ` · ${inv.groupName}` : ""}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -393,6 +447,7 @@ export function AdminUsersTab({
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs uppercase text-muted-foreground">
                   <th className="py-3 px-4">User</th>
+                  <th className="py-3 px-4">Group</th>
                   <th className="py-3 px-4">Role / Status</th>
                   <th className="py-3 px-4 text-right">XP</th>
                   <th className="py-3 px-4 text-right">Streak</th>
@@ -408,6 +463,21 @@ export function AdminUsersTab({
                       <p className="text-xs text-muted-foreground">
                         @{u.username} · {u.email}
                       </p>
+                    </td>
+                    <td className="py-3 px-4">
+                      <select
+                        aria-label={`Study group for ${u.name}`}
+                        value={u.groupId ?? ""}
+                        onChange={(e) => handleChangeGroup(u, e.target.value)}
+                        className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                      >
+                        <option value="">All / Unassigned</option>
+                        {groups.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {g.name}
+                          </option>
+                        ))}
+                      </select>
                     </td>
                     <td className="py-3 px-4">
                       <div className="flex flex-wrap items-center gap-1.5">

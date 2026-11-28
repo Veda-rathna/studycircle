@@ -29,6 +29,9 @@ export async function PATCH(
   if (typeof body.displayOrder === "number") {
     updateData.displayOrder = body.displayOrder;
   }
+  if (body.groupId !== undefined) {
+    updateData.groupId = typeof body.groupId === "string" && body.groupId.trim() ? body.groupId.trim() : null;
+  }
 
   const subject = await prisma.subject.update({
     where: { id },

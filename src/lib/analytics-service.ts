@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   dateKeyToDbDate,
   dbDateToDateKey,
+  diffDateKeys,
   getDateKeyInTimezone,
   getMonthBounds,
   getWeekBounds,
@@ -19,8 +20,34 @@ export async function getStudentDashboardData(userId: string) {
   const monthBounds = getMonthBounds(todayKey);
   const heatmapStartKey = shiftDateKey(todayKey, -83); // 12 weeks (84 days)
 
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      username: true,
+      role: true,
+      groupId: true,
+      group: { select: { id: true, name: true, category: true } },
+      examName: true,
+      examDate: true,
+      totalXp: true,
+      currentStreak: true,
+      longestStreak: true,
+      weeklyGoalLessons: true,
+      weeklyGoalHours: true,
+      createdAt: true,
+    },
+  });
+
+  if (!user) return null;
+
+  const subjectWhere =
+    user.role === "STUDENT" && user.groupId
+      ? { isActive: true, OR: [{ groupId: user.groupId }, { groupId: null }] }
+      : { isActive: true };
+
   const [
-    user,
     subjects,
     progressList,
     journals,
@@ -29,23 +56,8 @@ export async function getStudentDashboardData(userId: string) {
     achievements,
     allAchievements,
   ] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        id: true,
-        name: true,
-        username: true,
-        role: true,
-        totalXp: true,
-        currentStreak: true,
-        longestStreak: true,
-        weeklyGoalLessons: true,
-        weeklyGoalHours: true,
-        createdAt: true,
-      },
-    }),
     prisma.subject.findMany({
-      where: { isActive: true },
+      where: subjectWhere,
       orderBy: { displayOrder: "asc" },
       include: {
         lessons: {
@@ -279,21 +291,30 @@ export async function getStudentDashboardData(userId: string) {
     });
   }
 
-  // Personal rank among active students
+  // Personal rank among active students (scoped to same group if assigned)
+  const rankWhereBase = {
+    isActive: true,
+    role: "STUDENT" as const,
+    ...(user.groupId ? { groupId: user.groupId } : {}),
+  };
   const higherRankCount = await prisma.user.count({
     where: {
-      isActive: true,
-      role: "STUDENT",
+      ...rankWhereBase,
       totalXp: { gt: user.totalXp },
     },
   });
   const totalStudents = await prisma.user.count({
-    where: { isActive: true, role: "STUDENT" },
+    where: rankWhereBase,
   });
+
+  const examDateKey = user.examDate ? dbDateToDateKey(user.examDate) : null;
+  const daysToExam = examDateKey ? diffDateKeys(todayKey, examDateKey) : null;
 
   return {
     todayKey,
     timezone,
+    group: user.group,
+    exam: user.examName && examDateKey ? { name: user.examName, date: examDateKey, daysLeft: daysToExam } : null,
     stats: {
       currentStreak: user.currentStreak,
       longestStreak: user.longestStreak,

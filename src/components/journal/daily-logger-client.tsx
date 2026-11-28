@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -13,10 +13,19 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
+  FileText,
   Flame,
+  Image as ImageIcon,
   Loader2,
+  Paperclip,
+  Pause,
+  Play,
+  RotateCcw,
   Search,
   Sparkles,
+  Timer,
+  Trash2,
+  Upload,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,6 +61,13 @@ export interface CurriculumSubject {
   lessons: CurriculumLesson[];
 }
 
+export interface AttachmentItem {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
 export interface EditableJournal {
   id: string;
   studyDate: string;
@@ -61,6 +77,7 @@ export interface EditableJournal {
   difficultNotes: string | null;
   revisionNotes: string | null;
   additionalNotes: string | null;
+  attachments?: AttachmentItem[];
   lessons: Array<{
     lessonId: string;
     title: string;
@@ -101,6 +118,12 @@ const STATUS_OPTIONS: Array<{
     tone: "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300",
   },
 ];
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export function DailyLoggerClient({
   todayKey,
@@ -170,6 +193,34 @@ export function DailyLoggerClient({
     editJournal?.additionalNotes ?? ""
   );
 
+  // Study Focus Timer (Stopwatch / Pomodoro)
+  const [timerOpen, setTimerOpen] = useState(false);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = window.setInterval(() => {
+      setElapsedSeconds((s) => s + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerRunning]);
+
+  function applyTimerToDuration() {
+    const totalMins = Math.max(1, Math.round(elapsedSeconds / 60));
+    setHours(Math.floor(totalMins / 60));
+    setMinutes(totalMins % 60);
+    setTimerRunning(false);
+  }
+
+  // Attachments state (PDFs and images up to 4 files, 5MB each)
+  const [existingAttachments, setExistingAttachments] = useState<AttachmentItem[]>(
+    editJournal?.attachments ?? []
+  );
+  const [pendingFiles, setPendingFiles] = useState<
+    Array<{ file: File; previewUrl: string | null }>
+  >([]);
+
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -178,6 +229,7 @@ export function DailyLoggerClient({
     totalXp: number;
     currentStreak: number;
     newlyUnlockedAchievements: string[];
+    uploadedCount: number;
   } | null>(null);
 
   const filteredSubjects = useMemo(() => {
@@ -235,6 +287,64 @@ export function DailyLoggerClient({
     });
   }
 
+  function handleFilePick(e: React.ChangeEvent<HTMLInputElement>) {
+    setError(null);
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+
+    const totalCount =
+      existingAttachments.length + pendingFiles.length + files.length;
+    if (totalCount > 4) {
+      setError("Maximum 4 attachments (PDF or image) allowed per entry.");
+      return;
+    }
+
+    const validNext: Array<{ file: File; previewUrl: string | null }> = [];
+    for (const file of files) {
+      if (
+        ![
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/gif",
+          "application/pdf",
+        ].includes(file.type)
+      ) {
+        setError(`"${file.name}" is not a supported PDF or image file.`);
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setError(`"${file.name}" exceeds the 5 MB per-file limit.`);
+        return;
+      }
+      validNext.push({
+        file,
+        previewUrl: file.type.startsWith("image/")
+          ? URL.createObjectURL(file)
+          : null,
+      });
+    }
+
+    setPendingFiles((prev) => [...prev, ...validNext]);
+    e.target.value = "";
+  }
+
+  function removePendingFile(idx: number) {
+    setPendingFiles((prev) => {
+      const copy = [...prev];
+      const [removed] = copy.splice(idx, 1);
+      if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+      return copy;
+    });
+  }
+
+  async function removeExistingAttachment(attId: string) {
+    const res = await fetch(`/api/attachments/${attId}`, { method: "DELETE" });
+    if (res.ok) {
+      setExistingAttachments((prev) => prev.filter((a) => a.id !== attId));
+    }
+  }
+
   const selectedArray = Array.from(selectedLessons.values());
   const totalMinutes = hours * 60 + minutes;
 
@@ -285,6 +395,31 @@ export function DailyLoggerClient({
         return;
       }
 
+      const targetJournalId = isEditing ? editJournal!.id : data.journal.id;
+
+      // Upload attached PDFs / images if any
+      let uploadedCount = 0;
+      if (pendingFiles.length > 0 && targetJournalId) {
+        const fd = new FormData();
+        fd.append("journalId", targetJournalId);
+        for (const item of pendingFiles) {
+          fd.append("files", item.file);
+        }
+        const upRes = await fetch("/api/attachments", {
+          method: "POST",
+          body: fd,
+        });
+        if (!upRes.ok) {
+          const upErr = await upRes.json().catch(() => ({}));
+          setError(
+            upErr.error ||
+              "Journal saved, but some attachments failed to upload. You can re-attach them from Study History."
+          );
+        } else {
+          uploadedCount = pendingFiles.length;
+        }
+      }
+
       if (isEditing) {
         router.push("/journal");
         router.refresh();
@@ -296,6 +431,7 @@ export function DailyLoggerClient({
         totalXp: data.totalXp ?? 0,
         currentStreak: data.currentStreak ?? 0,
         newlyUnlockedAchievements: data.newlyUnlockedAchievements ?? [],
+        uploadedCount,
       });
       setShowConfirm(false);
       setSubmitting(false);
@@ -319,7 +455,11 @@ export function DailyLoggerClient({
                 Study Journal Saved
               </h1>
               <p className="text-sm text-muted-foreground">
-                Logged {selectedArray.length} lesson{selectedArray.length === 1 ? "" : "s"} ({formatMinutesToHoursText(totalMinutes)}) for {studyDate}.
+                Logged {selectedArray.length} lesson{selectedArray.length === 1 ? "" : "s"} ({formatMinutesToHoursText(totalMinutes)})
+                {submittedResult.uploadedCount > 0
+                  ? ` + ${submittedResult.uploadedCount} attachment${submittedResult.uploadedCount === 1 ? "" : "s"}`
+                  : ""}{" "}
+                for {studyDate}.
               </p>
             </div>
 
@@ -385,6 +525,10 @@ export function DailyLoggerClient({
     );
   }
 
+  const timerHrs = String(Math.floor(elapsedSeconds / 3600)).padStart(2, "0");
+  const timerMins = String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(2, "0");
+  const timerSecs = String(elapsedSeconds % 60).padStart(2, "0");
+
   return (
     <form onSubmit={handleOpenConfirm} className="space-y-5 pb-20 md:pb-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -393,14 +537,73 @@ export function DailyLoggerClient({
             {isEditing ? "Edit Study Journal" : "Daily Journal"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {courseName} · Log lessons studied, understanding, and notes.
+            {courseName} · Log lessons studied, reflections, and attach notes.
           </p>
         </div>
-        <Badge variant="default" className="self-start sm:self-auto px-3 py-1">
-          <BookOpen className="h-3.5 w-3.5" />
-          {selectedArray.length} lesson{selectedArray.length === 1 ? "" : "s"} selected
-        </Badge>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <Button
+            type="button"
+            variant={timerOpen ? "default" : "outline"}
+            size="sm"
+            onClick={() => setTimerOpen((v) => !v)}
+          >
+            <Timer className="h-3.5 w-3.5" />
+            {timerRunning ? `${timerMins}:${timerSecs}` : "Focus Timer"}
+          </Button>
+          <Badge variant="default" className="px-3 py-1">
+            <BookOpen className="h-3.5 w-3.5" />
+            {selectedArray.length} selected
+          </Badge>
+        </div>
       </div>
+
+      {/* Collapsible Built-In Focus Timer */}
+      {timerOpen && (
+        <Card className="border-blue-200 bg-blue-50/50 dark:border-blue-500/30 dark:bg-blue-500/10">
+          <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="font-mono text-2xl font-semibold tabular-nums text-blue-800 dark:text-blue-200">
+                {timerHrs}:{timerMins}:{timerSecs}
+              </div>
+              <span className="text-xs text-muted-foreground">
+                Track active study time &amp; apply straight to your log
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant={timerRunning ? "outline" : "default"}
+                onClick={() => setTimerRunning((r) => !r)}
+              >
+                {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                {timerRunning ? "Pause" : "Start"}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setTimerRunning(false);
+                  setElapsedSeconds(0);
+                }}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="success"
+                disabled={elapsedSeconds < 60}
+                onClick={applyTimerToDuration}
+              >
+                Use Duration
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {error && (
         <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
@@ -409,7 +612,7 @@ export function DailyLoggerClient({
         </div>
       )}
 
-      {/* STEP 1: Study Date & Duration Quick Row */}
+      {/* STEP 1 & 2: Study Date & Duration */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
           <CardHeader className="pb-3">
@@ -509,7 +712,7 @@ export function DailyLoggerClient({
             <div className="relative flex-1">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search lessons (e.g. Pathology 10th Nov, MRI, FMT)..."
+                placeholder="Search lessons..."
                 className="pl-9"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -689,50 +892,145 @@ export function DailyLoggerClient({
         </Card>
       )}
 
-      {/* STEP 5: Personal Reflections */}
+      {/* STEP 5: Personal Reflections & PDF/Image Attachments */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm">5. Personal Reflections (Private)</CardTitle>
+          <CardTitle className="text-sm">5. Personal Reflections &amp; Attachments (Private)</CardTitle>
           <CardDescription>
-            Visible only to you — never shared on leaderboards.
+            Attach handwritten notes, diagrams, mindmaps, or PDFs (up to 4 files, 5 MB each). Private to you.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="understood-notes">What I Understood</Label>
-            <Textarea
-              id="understood-notes"
-              placeholder="What concepts did you understand today?"
-              value={understoodNotes}
-              onChange={(e) => setUnderstoodNotes(e.target.value)}
-            />
+        <CardContent className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="understood-notes">What I Understood</Label>
+              <Textarea
+                id="understood-notes"
+                placeholder="What concepts did you understand today?"
+                value={understoodNotes}
+                onChange={(e) => setUnderstoodNotes(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="difficult-notes">What I Found Difficult</Label>
+              <Textarea
+                id="difficult-notes"
+                placeholder="What topics, concepts, or explanations were challenging?"
+                value={difficultNotes}
+                onChange={(e) => setDifficultNotes(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="revision-notes">What I Need to Revise</Label>
+              <Textarea
+                id="revision-notes"
+                placeholder="What should you revisit in the future?"
+                value={revisionNotes}
+                onChange={(e) => setRevisionNotes(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="additional-notes">Additional Notes</Label>
+              <Textarea
+                id="additional-notes"
+                placeholder="Any other observations or reminders?"
+                value={additionalNotes}
+                onChange={(e) => setAdditionalNotes(e.target.value)}
+              />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="difficult-notes">What I Found Difficult</Label>
-            <Textarea
-              id="difficult-notes"
-              placeholder="What topics, concepts, or explanations were challenging?"
-              value={difficultNotes}
-              onChange={(e) => setDifficultNotes(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="revision-notes">What I Need to Revise</Label>
-            <Textarea
-              id="revision-notes"
-              placeholder="What should you revisit in the future?"
-              value={revisionNotes}
-              onChange={(e) => setRevisionNotes(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="additional-notes">Additional Notes</Label>
-            <Textarea
-              id="additional-notes"
-              placeholder="Any other observations or reminders?"
-              value={additionalNotes}
-              onChange={(e) => setAdditionalNotes(e.target.value)}
-            />
+
+          {/* File Attachments */}
+          <div className="space-y-3 pt-2 border-t border-border">
+            <div className="flex items-center justify-between gap-2">
+              <Label className="flex items-center gap-2">
+                <Paperclip className="h-4 w-4 text-primary" />
+                Attach PDFs or Images ({existingAttachments.length + pendingFiles.length}/4)
+              </Label>
+              <label className="cursor-pointer">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
+                  multiple
+                  className="hidden"
+                  onChange={handleFilePick}
+                />
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium hover:bg-secondary transition-colors">
+                  <Upload className="h-3.5 w-3.5" />
+                  Choose Files
+                </span>
+              </label>
+            </div>
+
+            {(existingAttachments.length > 0 || pendingFiles.length > 0) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {existingAttachments.map((att) => (
+                  <div
+                    key={att.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/70 p-2.5 text-xs"
+                  >
+                    <a
+                      href={`/api/attachments/${att.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2.5 min-w-0 hover:underline"
+                    >
+                      {att.mimeType === "application/pdf" ? (
+                        <FileText className="h-4 w-4 text-rose-600 shrink-0" />
+                      ) : (
+                        <ImageIcon className="h-4 w-4 text-blue-600 shrink-0" />
+                      )}
+                      <span className="truncate font-medium">{att.fileName}</span>
+                      <span className="text-muted-foreground shrink-0">
+                        ({formatBytes(att.sizeBytes)})
+                      </span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => removeExistingAttachment(att.id)}
+                      className="p-1 text-muted-foreground hover:text-rose-600"
+                      title="Delete attachment"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+
+                {pendingFiles.map((item, idx) => (
+                  <div
+                    key={`${item.file.name}-${idx}`}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/50 dark:border-blue-500/30 dark:bg-blue-500/10 p-2.5 text-xs"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {item.previewUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.previewUrl}
+                          alt={item.file.name}
+                          className="h-8 w-8 rounded object-cover border border-border shrink-0"
+                        />
+                      ) : (
+                        <FileText className="h-4 w-4 text-rose-600 shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{item.file.name}</p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {formatBytes(item.file.size)} · Ready to upload
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removePendingFile(idx)}
+                      className="p-1 text-muted-foreground hover:text-rose-600"
+                      title="Remove"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -770,6 +1068,12 @@ export function DailyLoggerClient({
               ))}
             </div>
 
+            {pendingFiles.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                Attachments to upload: {pendingFiles.map((f) => f.file.name).join(", ")}
+              </p>
+            )}
+
             <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
               <Button
                 type="button"
@@ -805,10 +1109,13 @@ export function DailyLoggerClient({
         </Card>
       ) : (
         <div className="sticky bottom-20 md:bottom-4 z-20">
-          <div className="rounded-2xl border border-border bg-card/95 backdrop-blur-md p-3 shadow-md flex items-center justify-between gap-3">
+          <div className="rounded-2xl border border-border bg-card p-3 shadow-md flex items-center justify-between gap-3">
             <div className="text-xs sm:text-sm px-1">
               <span className="font-semibold">{selectedArray.length}</span> lesson{selectedArray.length === 1 ? "" : "s"} ·{" "}
               <span className="font-semibold">{formatMinutesToHoursText(totalMinutes)}</span>
+              {pendingFiles.length > 0 && (
+                <span className="text-muted-foreground"> · {pendingFiles.length} file{pendingFiles.length === 1 ? "" : "s"}</span>
+              )}
             </div>
             <Button type="submit" size="lg" className="px-6">
               Review &amp; Submit

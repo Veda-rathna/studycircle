@@ -39,6 +39,8 @@ import { cn } from "@/lib/utils";
 export interface DashboardPayload {
   todayKey: string;
   timezone: string;
+  group?: { id: string; name: string; category: string } | null;
+  exam?: { name: string; date: string; daysLeft: number | null } | null;
   stats: {
     currentStreak: number;
     longestStreak: number;
@@ -139,9 +141,21 @@ export function DashboardClient({
           <h1 className="text-2xl font-semibold tracking-tight">
             Hi, {userName}
           </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {data.todayKey} ({data.timezone}) · Arise Recorded Lectures
-          </p>
+          <div className="flex flex-wrap items-center gap-2 mt-1">
+            <p className="text-sm text-muted-foreground">
+              {data.todayKey} ({data.timezone})
+            </p>
+            {data.group && (
+              <Badge variant="outline" className="text-[11px]">
+                {data.group.name}
+              </Badge>
+            )}
+            {data.exam && data.exam.daysLeft !== null && data.exam.daysLeft >= 0 && (
+              <Badge variant="default" className="text-[11px]">
+                {data.exam.daysLeft}d to {data.exam.name}
+              </Badge>
+            )}
+          </div>
         </div>
         <Link href="/daily-log">
           <Button size="lg" className="w-full sm:w-auto">
@@ -346,9 +360,10 @@ export function DashboardClient({
                   type="monotone"
                   dataKey="hours"
                   name="Hours"
-                  stroke="#2563eb"
+                  stroke="#3b82f6"
                   fill="url(#studyHoursGrad)"
-                  strokeWidth={2.2}
+                  strokeWidth={2}
+                  isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -367,8 +382,8 @@ export function DashboardClient({
                 <XAxis dataKey="week" stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                <Bar dataKey="hours" name="Hours" fill="#2563eb" radius={[5, 5, 0, 0]} />
-                <Bar dataKey="lessons" name="Lessons" fill="#10b981" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="hours" name="Hours" fill="#3b82f6" radius={[5, 5, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="lessons" name="Lessons" fill="#10b981" radius={[5, 5, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -426,7 +441,7 @@ export function DashboardClient({
                 <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} />
                 <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                <Bar dataKey="lessons" name="Lessons" fill="#0d9488" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="lessons" name="Lessons" fill="#14b8a6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

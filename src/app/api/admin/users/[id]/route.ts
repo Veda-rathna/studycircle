@@ -39,6 +39,7 @@ export async function PATCH(
     if (parsed.data.name !== undefined) updateData.name = parsed.data.name;
     if (parsed.data.email !== undefined) updateData.email = parsed.data.email;
     if (parsed.data.role !== undefined) updateData.role = parsed.data.role;
+    if (parsed.data.groupId !== undefined) updateData.groupId = parsed.data.groupId || null;
     if (parsed.data.isActive !== undefined) updateData.isActive = parsed.data.isActive;
     if (parsed.data.resetPassword) {
       updateData.passwordHash = await bcrypt.hash(parsed.data.resetPassword, 12);

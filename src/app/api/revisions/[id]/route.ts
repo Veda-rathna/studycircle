@@ -3,7 +3,7 @@ import { RevisionStatus, XPTransactionType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireApiUser } from "@/lib/auth";
 import { updateRevisionSchema } from "@/lib/validations";
-import { dateKeyToDbDate, dbDateToDateKey } from "@/lib/time";
+import { dateKeyToDbDate, dbDateToDateKey, getDateKeyInTimezone, shiftDateKey } from "@/lib/time";
 import {
   awardXpOnceTx,
   evaluateAchievementsTx,
@@ -84,6 +84,20 @@ export async function PATCH(
         });
 
         await evaluateAchievementsTx(tx, auth.user.id, settings.timezone);
+
+        if (parsed.data.nextIntervalDays) {
+          const todayKey = getDateKeyInTimezone(new Date(), settings.timezone);
+          const nextKey = shiftDateKey(todayKey, parsed.data.nextIntervalDays);
+          await tx.revisionTask.create({
+            data: {
+              userId: auth.user.id,
+              lessonId: existing.lessonId,
+              scheduledDate: dateKeyToDbDate(nextKey),
+              notes: `Spaced repetition (+${parsed.data.nextIntervalDays}d)`,
+              status: RevisionStatus.PENDING,
+            },
+          });
+        }
       }
 
       return {

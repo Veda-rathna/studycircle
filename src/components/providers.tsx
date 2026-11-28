@@ -9,7 +9,7 @@ const ThemeContext = createContext<{
   theme: Theme;
   toggleTheme: () => void;
 }>({
-  theme: "light",
+  theme: "dark",
   toggleTheme: () => {},
 });
 
@@ -18,11 +18,11 @@ export function useTheme() {
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
     const saved = window.localStorage.getItem("studycircle-theme") as Theme | null;
-    const initial: Theme = saved === "dark" ? "dark" : "light";
+    const initial: Theme = saved === "light" ? "light" : "dark";
     setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
 
@@ -33,7 +33,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   function toggleTheme() {
     setTheme((prev) => {
-      const next: Theme = prev === "light" ? "dark" : "light";
+      const next: Theme = prev === "dark" ? "light" : "dark";
       document.documentElement.classList.toggle("dark", next === "dark");
       window.localStorage.setItem("studycircle-theme", next);
       return next;

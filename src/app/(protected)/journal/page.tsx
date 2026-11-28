@@ -13,9 +13,15 @@ export default async function JournalHistoryPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?callbackUrl=/journal");
 
+  const subjectWhere =
+    user.role === "STUDENT" && user.groupId
+      ? { OR: [{ groupId: user.groupId }, { groupId: null }] }
+      : undefined;
+
   const [settings, subjects, journals] = await Promise.all([
     prisma.systemSettings.findUnique({ where: { id: "default" } }),
     prisma.subject.findMany({
+      where: subjectWhere,
       orderBy: { displayOrder: "asc" },
       select: { id: true, name: true },
     }),
@@ -23,6 +29,10 @@ export default async function JournalHistoryPage() {
       where: { userId: user.id },
       orderBy: [{ studyDate: "desc" }, { submittedAt: "desc" }],
       include: {
+        attachments: {
+          select: { id: true, fileName: true, mimeType: true, sizeBytes: true },
+          orderBy: { createdAt: "asc" },
+        },
         lessons: {
           include: {
             lesson: {
@@ -53,6 +63,7 @@ export default async function JournalHistoryPage() {
     countsForStreak: j.countsForStreak,
     submittedAt: j.submittedAt.toISOString(),
     canEdit: (now - j.submittedAt.getTime()) / (1000 * 60 * 60) <= editWindowHours,
+    attachments: j.attachments,
     lessons: j.lessons.map((jl) => ({
       id: jl.id,
       lessonId: jl.lessonId,

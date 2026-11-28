@@ -39,7 +39,7 @@ declare module "next-auth/jwt" {
 export const authOptions: NextAuthOptions = {
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 30 * 24 * 60 * 60,
   },
   pages: {
     signIn: "/login",
@@ -120,7 +120,7 @@ export const authOptions: NextAuthOptions = {
 };
 
 /**
- * Fetches the authenticated user directly from PostgreSQL and ensures the account is active.
+ * Fetches the authenticated user directly from SQLite and ensures the account is active.
  */
 export async function getCurrentUser() {
   const session = await getServerSession(authOptions);
@@ -136,8 +136,14 @@ export async function getCurrentUser() {
       email: true,
       username: true,
       role: true,
+      groupId: true,
+      group: {
+        select: { id: true, name: true, category: true },
+      },
       avatar: true,
       bio: true,
+      examName: true,
+      examDate: true,
       weeklyGoalLessons: true,
       weeklyGoalHours: true,
       isActive: true,

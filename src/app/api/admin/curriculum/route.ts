@@ -64,6 +64,7 @@ export async function GET(request: Request) {
   const subjects = await prisma.subject.findMany({
     orderBy: { displayOrder: "asc" },
     include: {
+      group: { select: { id: true, name: true } },
       lessons: {
         orderBy: { displayOrder: "asc" },
         include: {
@@ -108,6 +109,8 @@ export async function GET(request: Request) {
   return NextResponse.json({
     subjects: subjects.map((s) => ({
       id: s.id,
+      groupId: s.groupId,
+      groupName: s.group?.name ?? null,
       name: s.name,
       description: s.description,
       displayOrder: s.displayOrder,
@@ -153,6 +156,7 @@ export async function POST(request: Request) {
       const subject = await prisma.subject.create({
         data: {
           name: parsed.data.name,
+          groupId: parsed.data.groupId || null,
           description: parsed.data.description?.trim() || null,
           displayOrder:
             parsed.data.displayOrder ?? (maxOrder._max.displayOrder ?? 0) + 1,
@@ -192,6 +196,10 @@ export async function POST(request: Request) {
 
     if (action === "bulk_import_csv") {
       const csvText = String(body?.csv || "");
+      const importGroupId =
+        typeof body?.groupId === "string" && body.groupId.trim()
+          ? body.groupId.trim()
+          : null;
       const rows = parseCsvLines(csvText);
       if (rows.length === 0) {
         return NextResponse.json(
@@ -218,6 +226,7 @@ export async function POST(request: Request) {
             subject = await tx.subject.create({
               data: {
                 name: row.subjectName,
+                groupId: importGroupId,
                 displayOrder: nextSubjectOrder++,
                 isActive: true,
               },

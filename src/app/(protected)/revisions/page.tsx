@@ -10,10 +10,15 @@ export default async function RevisionsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?callbackUrl=/revisions");
 
+  const subjectWhere =
+    user.role === "STUDENT" && user.groupId
+      ? { isActive: true, OR: [{ groupId: user.groupId }, { groupId: null }] }
+      : { isActive: true };
+
   const [settings, subjects, tasks] = await Promise.all([
     prisma.systemSettings.findUnique({ where: { id: "default" } }),
     prisma.subject.findMany({
-      where: { isActive: true },
+      where: subjectWhere,
       orderBy: { displayOrder: "asc" },
       include: {
         lessons: {

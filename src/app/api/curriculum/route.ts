@@ -10,10 +10,18 @@ export async function GET() {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
+  const subjectWhere =
+    auth.user.role === "STUDENT" && auth.user.groupId
+      ? {
+          isActive: true,
+          OR: [{ groupId: auth.user.groupId }, { groupId: null }],
+        }
+      : { isActive: true };
+
   const [settings, subjects, progress] = await Promise.all([
     prisma.systemSettings.findUnique({ where: { id: "default" } }),
     prisma.subject.findMany({
-      where: { isActive: true },
+      where: subjectWhere,
       orderBy: { displayOrder: "asc" },
       include: {
         lessons: {

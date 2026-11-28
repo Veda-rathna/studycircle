@@ -31,6 +31,8 @@ export function LeaderboardClient({
   initialMetric,
   initialEntries,
   currentUserId,
+  groups,
+  initialGroupId,
   initialSnapshots,
 }: {
   initialPeriod: LeaderboardPeriod;
@@ -38,20 +40,26 @@ export function LeaderboardClient({
   initialMetric: string;
   initialEntries: LeaderboardEntry[];
   currentUserId: string;
+  groups: Array<{ id: string; name: string; category: string }>;
+  initialGroupId: string;
   initialSnapshots: HistoricalSnapshot[];
 }) {
   const [period, setPeriod] = useState<LeaderboardPeriod>(initialPeriod);
+  const [groupId, setGroupId] = useState<string>(initialGroupId);
   const [periodKey, setPeriodKey] = useState(initialPeriodKey);
   const [metric, setMetric] = useState(initialMetric);
   const [entries, setEntries] = useState<LeaderboardEntry[]>(initialEntries);
   const [snapshots, setSnapshots] = useState<HistoricalSnapshot[]>(initialSnapshots);
   const [loading, setLoading] = useState(false);
 
-  async function selectPeriod(nextPeriod: LeaderboardPeriod) {
+  async function fetchBoard(nextPeriod: LeaderboardPeriod, nextGroupId: string) {
     setPeriod(nextPeriod);
+    setGroupId(nextGroupId);
     setLoading(true);
     try {
-      const res = await fetch(`/api/leaderboard?period=${nextPeriod}`);
+      const res = await fetch(
+        `/api/leaderboard?period=${nextPeriod}&groupId=${encodeURIComponent(nextGroupId)}`
+      );
       if (res.ok) {
         const data = await res.json();
         setEntries(data.entries);
@@ -79,9 +87,26 @@ export function LeaderboardClient({
             Peer accountability · Period: <span className="font-mono text-foreground">{periodKey}</span> · Metric: {metric}
           </p>
         </div>
-        <Badge variant="outline" className="self-start sm:self-auto">
-          IST Calendar Boundaries
-        </Badge>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {groups.length > 0 && (
+            <select
+              aria-label="Filter leaderboard by study group"
+              value={groupId}
+              onChange={(e) => fetchBoard(period, e.target.value)}
+              className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium"
+            >
+              <option value="ALL">All Circles</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <Badge variant="outline">
+            IST Calendar
+          </Badge>
+        </div>
       </div>
 
       {/* Period Tabs */}
@@ -90,7 +115,7 @@ export function LeaderboardClient({
           <button
             key={t.id}
             type="button"
-            onClick={() => selectPeriod(t.id)}
+            onClick={() => fetchBoard(t.id, groupId)}
             className={cn(
               "rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors",
               period === t.id

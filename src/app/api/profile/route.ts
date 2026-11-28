@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { requireApiUser } from "@/lib/auth";
 import { changePasswordSchema, updateProfileSchema } from "@/lib/validations";
 
+import { dateKeyToDbDate } from "@/lib/time";
+
 export const dynamic = "force-dynamic";
 
 export async function GET() {
@@ -52,6 +54,10 @@ export async function PATCH(request: Request) {
         name: parsed.data.name,
         bio: parsed.data.bio?.trim() || null,
         avatar: parsed.data.avatar ?? null,
+        examName: parsed.data.examName?.trim() || null,
+        examDate: parsed.data.examDate
+          ? dateKeyToDbDate(parsed.data.examDate)
+          : null,
         weeklyGoalLessons: parsed.data.weeklyGoalLessons,
         weeklyGoalHours: parsed.data.weeklyGoalHours,
       },
@@ -62,6 +68,8 @@ export async function PATCH(request: Request) {
         username: true,
         bio: true,
         avatar: true,
+        examName: true,
+        examDate: true,
         weeklyGoalLessons: true,
         weeklyGoalHours: true,
       },

@@ -14,9 +14,19 @@ export default async function LeaderboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?callbackUrl=/leaderboard");
 
-  const [board, snapshots] = await Promise.all([
-    getLeaderboard({ period: "weekly" }),
+  const defaultGroupId = user.role === "STUDENT" ? user.groupId : null;
+
+  const [groups, board, snapshots] = await Promise.all([
+    prisma.studyGroup.findMany({
+      where: { isActive: true },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, name: true, category: true },
+    }),
+    getLeaderboard({ period: "weekly", groupId: defaultGroupId }),
     prisma.leaderboardSnapshot.findMany({
+      where: defaultGroupId
+        ? { periodKey: { startsWith: `${defaultGroupId}:` } }
+        : undefined,
       orderBy: { updatedAt: "desc" },
       take: 12,
     }),
@@ -37,6 +47,8 @@ export default async function LeaderboardPage() {
       initialMetric={board.metric}
       initialEntries={board.entries}
       currentUserId={user.id}
+      groups={groups}
+      initialGroupId={defaultGroupId ?? "ALL"}
       initialSnapshots={formattedSnapshots}
     />
   );

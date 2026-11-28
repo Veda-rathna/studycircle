@@ -97,19 +97,25 @@ export function RevisionsClient({
     setSaving(false);
   }
 
-  async function handleComplete(id: string) {
+  async function handleComplete(id: string, nextIntervalDays?: number) {
     setFeedback(null);
     const res = await fetch(`/api/revisions/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "COMPLETED" }),
+      body: JSON.stringify({
+        status: "COMPLETED",
+        ...(nextIntervalDays ? { nextIntervalDays } : {}),
+      }),
     });
     if (res.ok) {
       const data = await res.json();
+      const extra = nextIntervalDays
+        ? ` Next review scheduled in ${nextIntervalDays} days.`
+        : "";
       if (data.xpAwarded > 0) {
-        setFeedback(`Revision completed! +${data.xpAwarded} XP earned.`);
+        setFeedback(`Revision completed! +${data.xpAwarded} XP earned.${extra}`);
       } else {
-        setFeedback("Revision marked completed.");
+        setFeedback(`Revision marked completed.${extra}`);
       }
       await refreshList();
     }
@@ -328,7 +334,23 @@ export function RevisionsClient({
                           onClick={() => handleComplete(task.id)}
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Mark Revised
+                          Done
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleComplete(task.id, 3)}
+                          title="Complete and schedule next review in 3 days"
+                        >
+                          +3d
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleComplete(task.id, 7)}
+                          title="Complete and schedule next review in 7 days"
+                        >
+                          +7d
                         </Button>
                       </>
                     )}

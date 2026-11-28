@@ -37,6 +37,7 @@ export default async function AdminPage() {
 
   const [
     { settings, overview },
+    groups,
     allUsers,
     studyTotals,
     invites,
@@ -47,6 +48,10 @@ export default async function AdminPage() {
     whatsappStatus,
   ] = await Promise.all([
     getAdminOverviewData(),
+    prisma.studyGroup.findMany({
+      orderBy: { createdAt: "asc" },
+      include: { _count: { select: { users: true, subjects: true } } },
+    }),
     prisma.user.findMany({
       orderBy: [{ role: "asc" }, { createdAt: "desc" }],
       select: {
@@ -55,6 +60,8 @@ export default async function AdminPage() {
         email: true,
         username: true,
         role: true,
+        groupId: true,
+        group: { select: { id: true, name: true } },
         isActive: true,
         totalXp: true,
         currentStreak: true,
@@ -70,10 +77,12 @@ export default async function AdminPage() {
     prisma.invitationCode.findMany({
       orderBy: { createdAt: "desc" },
       take: 50,
+      include: { group: { select: { id: true, name: true } } },
     }),
     prisma.subject.findMany({
       orderBy: { displayOrder: "asc" },
       include: {
+        group: { select: { id: true, name: true } },
         lessons: {
           orderBy: { displayOrder: "asc" },
           include: {
@@ -114,12 +123,26 @@ export default async function AdminPage() {
   return (
     <AdminConsoleClient
       overview={overview}
+      groups={groups.map((g) => ({
+        id: g.id,
+        name: g.name,
+        slug: g.slug,
+        category: g.category,
+        description: g.description,
+        whatsappGroupId: g.whatsappGroupId,
+        isActive: g.isActive,
+        usersCount: g._count.users,
+        subjectsCount: g._count.subjects,
+        createdAt: g.createdAt.toISOString(),
+      }))}
       users={allUsers.map((u) => ({
         id: u.id,
         name: u.name,
         email: u.email,
         username: u.username,
         role: u.role,
+        groupId: u.groupId,
+        groupName: u.group?.name ?? null,
         isActive: u.isActive,
         totalXp: u.totalXp,
         currentStreak: u.currentStreak,
@@ -133,6 +156,8 @@ export default async function AdminPage() {
         id: i.id,
         code: i.code,
         role: i.role,
+        groupId: i.groupId,
+        groupName: i.group?.name ?? null,
         maxUses: i.maxUses,
         usageCount: i.usageCount,
         isActive: i.isActive,
@@ -141,6 +166,8 @@ export default async function AdminPage() {
       }))}
       curriculum={subjects.map((s) => ({
         id: s.id,
+        groupId: s.groupId,
+        groupName: s.group?.name ?? null,
         name: s.name,
         description: s.description,
         displayOrder: s.displayOrder,

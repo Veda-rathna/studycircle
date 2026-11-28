@@ -23,10 +23,18 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const periodParam = (searchParams.get("period") || "weekly") as LeaderboardPeriod;
   const period = VALID_PERIODS.includes(periodParam) ? periodParam : "weekly";
+  const groupParam = searchParams.get("groupId");
+  const effectiveGroupId =
+    groupParam === "ALL"
+      ? null
+      : groupParam || (auth.user.role === "STUDENT" ? auth.user.groupId : null);
 
   const [board, recentSnapshots] = await Promise.all([
-    getLeaderboard({ period }),
+    getLeaderboard({ period, groupId: effectiveGroupId }),
     prisma.leaderboardSnapshot.findMany({
+      where: effectiveGroupId
+        ? { periodKey: { startsWith: `${effectiveGroupId}:` } }
+        : undefined,
       orderBy: { createdAt: "desc" },
       take: 12,
       select: {
@@ -41,6 +49,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     ...board,
+    groupId: effectiveGroupId,
     currentUserId: auth.user.id,
     historicalSnapshots: recentSnapshots,
   });

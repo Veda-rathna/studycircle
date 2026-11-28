@@ -217,12 +217,14 @@ export function AdminOverviewTab({ data }: { data: AdminOverviewData }) {
                   name="Active Students"
                   fill="#10b981"
                   radius={[5, 5, 0, 0]}
+                  isAnimationActive={false}
                 />
                 <Bar
                   dataKey="hours"
                   name="Group Hours"
-                  fill="#2563eb"
+                  fill="#3b82f6"
                   radius={[5, 5, 0, 0]}
+                  isAnimationActive={false}
                 />
               </BarChart>
             </ResponsiveContainer>

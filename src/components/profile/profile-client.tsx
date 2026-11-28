@@ -18,7 +18,10 @@ export function ProfileClient({
     email: string;
     username: string;
     role: string;
+    groupName?: string | null;
     bio: string | null;
+    examName?: string | null;
+    examDate?: string | null;
     weeklyGoalLessons: number;
     weeklyGoalHours: number;
     totalXp: number;
@@ -36,6 +39,8 @@ export function ProfileClient({
   const router = useRouter();
   const [name, setName] = useState(user.name);
   const [bio, setBio] = useState(user.bio ?? "");
+  const [examName, setExamName] = useState(user.examName ?? "");
+  const [examDate, setExamDate] = useState(user.examDate ?? "");
   const [weeklyGoalLessons, setWeeklyGoalLessons] = useState(user.weeklyGoalLessons);
   const [weeklyGoalHours, setWeeklyGoalHours] = useState(user.weeklyGoalHours);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -59,6 +64,8 @@ export function ProfileClient({
       body: JSON.stringify({
         name,
         bio,
+        examName,
+        examDate,
         weeklyGoalLessons: Number(weeklyGoalLessons),
         weeklyGoalHours: Number(weeklyGoalHours),
       }),
@@ -123,7 +130,8 @@ export function ProfileClient({
               Account &amp; Weekly Goals
             </CardTitle>
             <CardDescription>
-              @{user.username} · {user.email} · Role: {user.role}
+              @{user.username} · {user.email} · {user.role}
+              {user.groupName ? ` · ${user.groupName}` : ""}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -146,6 +154,27 @@ export function ProfileClient({
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="exam-name">Target Exam (Optional)</Label>
+                  <Input
+                    id="exam-name"
+                    placeholder="e.g. NEET PG / GATE CS"
+                    value={examName}
+                    onChange={(e) => setExamName(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="exam-date">Exam Date</Label>
+                  <Input
+                    id="exam-date"
+                    type="date"
+                    value={examDate}
+                    onChange={(e) => setExamDate(e.target.value)}
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

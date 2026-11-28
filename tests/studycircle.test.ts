@@ -25,7 +25,7 @@ beforeAll(async () => {
 
   process.env.DATABASE_URL = testDbUrl;
 
-  execSync("npx prisma migrate deploy", {
+  execSync("node node_modules/prisma/build/index.js migrate deploy", {
     cwd: path.resolve(__dirname, ".."),
     env: { ...process.env, DATABASE_URL: testDbUrl },
     stdio: "pipe",
@@ -35,7 +35,7 @@ beforeAll(async () => {
     datasources: { db: { url: testDbUrl } },
   });
   await prisma.$connect();
-});
+}, 60000);
 
 afterAll(async () => {
   if (prisma) await prisma.$disconnect();
@@ -347,5 +347,86 @@ describe("StudyCircle SQLite Database & Logic Verification", () => {
         },
       })
     ).rejects.toThrow();
+  });
+
+  it("supports multiple study groups (Medical vs Engineering) and private PDF/image attachments", async () => {
+    const { getLeaderboard } = await import("../src/lib/leaderboard-service");
+    const { saveUploadedFile, readUploadedFile, removeUploadedFile } = await import(
+      "../src/lib/uploads"
+    );
+
+    const engGroup = await prisma.studyGroup.create({
+      data: {
+        name: "Engineering — GATE CS",
+        slug: "engineering-gate",
+        category: "Engineering",
+        isActive: true,
+      },
+    });
+    const medGroup = await prisma.studyGroup.findUniqueOrThrow({
+      where: { id: "default-medical" },
+    });
+
+    const alice = await prisma.user.findUniqueOrThrow({ where: { username: "alice" } });
+    await prisma.user.update({
+      where: { id: alice.id },
+      data: { groupId: medGroup.id },
+    });
+
+    const pwHash = await bcrypt.hash("EngPass123!", 10);
+    const charlie = await prisma.user.create({
+      data: {
+        name: "Charlie Eng",
+        email: "charlie@eng.local",
+        username: "charlie",
+        passwordHash: pwHash,
+        role: Role.STUDENT,
+        groupId: engGroup.id,
+        totalXp: 50,
+      },
+    });
+
+    const medBoard = await getLeaderboard({ period: "all-time", groupId: medGroup.id });
+    const engBoard = await getLeaderboard({ period: "all-time", groupId: engGroup.id });
+    expect(medBoard.entries.some((e) => e.username === "alice")).toBe(true);
+    expect(medBoard.entries.some((e) => e.username === "charlie")).toBe(false);
+    expect(engBoard.entries.map((e) => e.username)).toEqual(["charlie"]);
+
+    // Verify PDF upload helper + JournalAttachment persistence
+    const fakePdf = new File(["%PDF-1.4\n%test"], "notes.pdf", {
+      type: "application/pdf",
+    });
+    const saved = await saveUploadedFile({ userId: charlie.id, file: fakePdf });
+    const journal = await prisma.studyJournal.create({
+      data: {
+        userId: charlie.id,
+        studyDate: dateKeyToDbDate(getDateKeyInTimezone(new Date(), "Asia/Kolkata")),
+        totalStudyMinutes: 60,
+        attachments: {
+          create: {
+            userId: charlie.id,
+            fileName: saved.fileName,
+            storedPath: saved.storedPath,
+            mimeType: saved.mimeType,
+            sizeBytes: saved.sizeBytes,
+          },
+        },
+      },
+      include: { attachments: true },
+    });
+
+    expect(journal.attachments).toHaveLength(1);
+    expect(journal.attachments[0].mimeType).toBe("application/pdf");
+    const bytes = await readUploadedFile(saved.storedPath);
+    expect(bytes.toString("utf8")).toContain("%PDF-1.4");
+    await removeUploadedFile(saved.storedPath);
+
+    // Reject unsupported file types
+    const badFile = new File(["hello"], "script.exe", {
+      type: "application/x-msdownload",
+    });
+    await expect(
+      saveUploadedFile({ userId: charlie.id, file: badFile })
+    ).rejects.toThrow(/Unsupported file type/);
   });
 });

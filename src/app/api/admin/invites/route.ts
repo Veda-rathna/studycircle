@@ -15,9 +15,15 @@ export async function GET() {
   const invites = await prisma.invitationCode.findMany({
     orderBy: { createdAt: "desc" },
     take: 50,
+    include: { group: { select: { id: true, name: true } } },
   });
 
-  return NextResponse.json({ invites });
+  return NextResponse.json({
+    invites: invites.map((i) => ({
+      ...i,
+      groupName: i.group?.name ?? null,
+    })),
+  });
 }
 
 export async function POST(request: Request) {
@@ -45,6 +51,7 @@ export async function POST(request: Request) {
       data: {
         code: rawCode,
         role: parsed.data.role,
+        groupId: parsed.data.groupId || null,
         maxUses: parsed.data.maxUses,
         expiresAt,
         createdBy: auth.user.id,

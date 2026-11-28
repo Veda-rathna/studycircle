@@ -60,6 +60,24 @@ enum SnapshotPeriodType {
   MONTHLY
 }
 
+model StudyGroup {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  category        String   @default("General")
+  description     String?
+  whatsappGroupId String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  users           User[]
+  subjects        Subject[]
+  invitations     InvitationCode[]
+
+  @@index([isActive])
+}
+
 model User {
   id                String                  @id @default(cuid())
   name              String
@@ -67,8 +85,11 @@ model User {
   username          String                  @unique
   passwordHash      String
   role              Role                    @default(STUDENT)
+  groupId           String?
   avatar            String?
   bio               String?
+  examName          String?
+  examDate          DateTime?
   weeklyGoalLessons Int                     @default(10)
   weeklyGoalHours   Int                     @default(14)
   isActive          Boolean                 @default(true)
@@ -79,7 +100,9 @@ model User {
   createdAt         DateTime                @default(now())
   updatedAt         DateTime                @updatedAt
 
+  group             StudyGroup?             @relation(fields: [groupId], references: [id], onDelete: SetNull)
   journals          StudyJournal[]
+  attachments       JournalAttachment[]
   lessonProgress    StudentLessonProgress[]
   revisionTasks     RevisionTask[]
   xpTransactions    XPTransaction[]
@@ -87,32 +110,39 @@ model User {
   auditLogs         AuditLog[]              @relation("AuditActor")
 
   @@index([role, isActive])
+  @@index([groupId, isActive])
   @@index([totalXp(sort: Desc)])
 }
 
 model InvitationCode {
-  id         String    @id @default(cuid())
-  code       String    @unique
-  role       Role      @default(STUDENT)
+  id         String      @id @default(cuid())
+  code       String      @unique
+  role       Role        @default(STUDENT)
+  groupId    String?
   expiresAt  DateTime?
-  maxUses    Int       @default(1)
-  usageCount Int       @default(0)
-  isActive   Boolean   @default(true)
+  maxUses    Int         @default(1)
+  usageCount Int         @default(0)
+  isActive   Boolean     @default(true)
   createdBy  String?
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime    @default(now())
+
+  group      StudyGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
 }
 
 model Subject {
-  id           String   @id @default(cuid())
+  id           String      @id @default(cuid())
+  groupId      String?
   name         String
   description  String?
-  displayOrder Int      @default(0)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  displayOrder Int         @default(0)
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 
+  group        StudyGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
   lessons      Lesson[]
 
+  @@index([groupId, isActive, displayOrder])
   @@index([isActive, displayOrder])
 }
 
@@ -135,24 +165,42 @@ model Lesson {
 }
 
 model StudyJournal {
-  id                String          @id @default(cuid())
+  id                String              @id @default(cuid())
   userId            String
   studyDate         DateTime
-  totalStudyMinutes Int             @default(0)
+  totalStudyMinutes Int                 @default(0)
   sessionNotes      String?
   understoodNotes   String?
   difficultNotes    String?
   revisionNotes     String?
   additionalNotes   String?
-  countsForStreak   Boolean         @default(true)
-  submittedAt       DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  countsForStreak   Boolean             @default(true)
+  submittedAt       DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
 
-  user              User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  user              User                @relation(fields: [userId], references: [id], onDelete: Restrict)
   lessons           JournalLesson[]
+  attachments       JournalAttachment[]
 
   @@index([userId, studyDate(sort: Desc)])
   @@index([studyDate])
+}
+
+model JournalAttachment {
+  id         String       @id @default(cuid())
+  journalId  String
+  userId     String
+  fileName   String
+  storedPath String
+  mimeType   String
+  sizeBytes  Int
+  createdAt  DateTime     @default(now())
+
+  journal    StudyJournal @relation(fields: [journalId], references: [id], onDelete: Cascade)
+  user       User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([journalId])
+  @@index([userId])
 }
 
 model JournalLesson {

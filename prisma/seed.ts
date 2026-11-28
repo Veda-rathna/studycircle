@@ -45,6 +45,19 @@ async function main() {
     },
   });
 
+  const defaultMedicalGroup = await prisma.studyGroup.upsert({
+    where: { slug: "medical-arise" },
+    update: {},
+    create: {
+      id: "default-medical",
+      name: "Medical — Arise Lectures",
+      slug: "medical-arise",
+      category: "Medical",
+      description: "Primary medical study accountability group",
+      isActive: true,
+    },
+  });
+
   const existingAdmin = await prisma.user.findFirst({
     where: { role: Role.ADMIN },
   });
@@ -90,6 +103,7 @@ async function main() {
       const subjectData = INITIAL_CURRICULUM[sIdx];
       const subject = await prisma.subject.create({
         data: {
+          groupId: defaultMedicalGroup.id,
           name: subjectData.name,
           description: subjectData.description,
           displayOrder: sIdx + 1,
@@ -113,9 +127,11 @@ async function main() {
       `Seeded ${INITIAL_CURRICULUM.length} subjects and ${totalLessons} lessons.`
     );
   } else {
-    console.log(
-      `Curriculum already has ${existingSubjectCount} subjects; skipping initial curriculum seed.`
-    );
+    // Ensure any existing unassigned subjects belong to the default group
+    await prisma.subject.updateMany({
+      where: { groupId: null },
+      data: { groupId: defaultMedicalGroup.id },
+    });
   }
 
   console.log("Database seed completed successfully.");

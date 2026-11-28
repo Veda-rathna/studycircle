@@ -35,6 +35,7 @@ export async function getLeaderboard(params: {
   period: LeaderboardPeriod;
   metricOverride?: LeaderboardMetric;
   dateKey?: string;
+  groupId?: string | null;
 }): Promise<{
   period: LeaderboardPeriod;
   periodKey: string;
@@ -49,7 +50,11 @@ export async function getLeaderboard(params: {
   const metric = params.metricOverride ?? settings?.leaderboardMetric ?? LeaderboardMetric.XP;
 
   const students = await prisma.user.findMany({
-    where: { isActive: true, role: Role.STUDENT },
+    where: {
+      isActive: true,
+      role: Role.STUDENT,
+      ...(params.groupId ? { groupId: params.groupId } : {}),
+    },
     select: {
       id: true,
       name: true,
@@ -222,11 +227,13 @@ export async function getLeaderboard(params: {
         ? SnapshotPeriodType.WEEKLY
         : SnapshotPeriodType.MONTHLY;
 
+    const snapshotKey = params.groupId ? `${params.groupId}:${periodKey}` : periodKey;
+
     await prisma.leaderboardSnapshot.upsert({
       where: {
         periodType_periodKey: {
           periodType: snapshotType,
-          periodKey,
+          periodKey: snapshotKey,
         },
       },
       update: {
@@ -234,7 +241,7 @@ export async function getLeaderboard(params: {
       },
       create: {
         periodType: snapshotType,
-        periodKey,
+        periodKey: snapshotKey,
         rankings: entries as unknown as Prisma.InputJsonValue,
       },
     });

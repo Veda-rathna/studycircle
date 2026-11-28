@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { dbDateToDateKey } from "@/lib/time";
 import { ProfileClient } from "@/components/profile/profile-client";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,10 @@ export default async function ProfilePage() {
         email: user.email,
         username: user.username,
         role: user.role,
+        groupName: user.group?.name ?? null,
         bio: user.bio,
+        examName: user.examName,
+        examDate: user.examDate ? dbDateToDateKey(user.examDate) : null,
         weeklyGoalLessons: user.weeklyGoalLessons,
         weeklyGoalHours: user.weeklyGoalHours,
         totalXp: user.totalXp,

@@ -21,10 +21,15 @@ export default async function DailyLogPage({
   const params = await searchParams;
   const editId = params.edit;
 
+  const subjectWhere =
+    user.role === "STUDENT" && user.groupId
+      ? { isActive: true, OR: [{ groupId: user.groupId }, { groupId: null }] }
+      : { isActive: true };
+
   const [settings, subjects, progress] = await Promise.all([
     prisma.systemSettings.findUnique({ where: { id: "default" } }),
     prisma.subject.findMany({
-      where: { isActive: true },
+      where: subjectWhere,
       orderBy: { displayOrder: "asc" },
       include: {
         lessons: {
@@ -44,6 +49,10 @@ export default async function DailyLogPage({
     const found = await prisma.studyJournal.findUnique({
       where: { id: editId },
       include: {
+        attachments: {
+          select: { id: true, fileName: true, mimeType: true, sizeBytes: true },
+          orderBy: { createdAt: "asc" },
+        },
         lessons: {
           include: {
             lesson: {
@@ -73,6 +82,7 @@ export default async function DailyLogPage({
         difficultNotes: found.difficultNotes,
         revisionNotes: found.revisionNotes,
         additionalNotes: found.additionalNotes,
+        attachments: found.attachments,
         lessons: found.lessons.map((jl) => ({
           lessonId: jl.lessonId,
           title: jl.lesson.title,

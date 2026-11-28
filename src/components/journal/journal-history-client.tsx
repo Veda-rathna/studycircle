@@ -7,9 +7,11 @@ import {
   Clock,
   Download,
   Edit3,
+  ExternalLink,
   FileText,
   Filter,
   List,
+  Paperclip,
   Search,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +35,12 @@ export interface JournalItem {
   countsForStreak: boolean;
   submittedAt: string;
   canEdit: boolean;
+  attachments?: Array<{
+    id: string;
+    fileName: string;
+    mimeType: string;
+    sizeBytes: number;
+  }>;
   lessons: Array<{
     id: string;
     lessonId: string;
@@ -466,6 +474,53 @@ export function JournalHistoryClient({
                       />
                     )}
                   </div>
+
+                  {entry.attachments && entry.attachments.length > 0 && (
+                    <div className="space-y-2 pt-2 border-t border-border">
+                      <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <Paperclip className="h-3.5 w-3.5" />
+                        Attachments ({entry.attachments.length})
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        {entry.attachments.map((att) =>
+                          att.mimeType.startsWith("image/") ? (
+                            <a
+                              key={att.id}
+                              href={`/api/attachments/${att.id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="group rounded-xl border border-border overflow-hidden bg-background hover:border-primary/50 transition-colors"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={`/api/attachments/${att.id}`}
+                                alt={att.fileName}
+                                className="h-28 w-full object-cover"
+                              />
+                              <div className="px-2.5 py-1.5 text-[11px] font-medium truncate flex items-center justify-between gap-1">
+                                <span className="truncate">{att.fileName}</span>
+                                <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground group-hover:text-primary" />
+                              </div>
+                            </a>
+                          ) : (
+                            <a
+                              key={att.id}
+                              href={`/api/attachments/${att.id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background/70 px-3 py-2.5 text-xs hover:border-primary/50 transition-colors"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <FileText className="h-4 w-4 text-rose-600 shrink-0" />
+                                <span className="truncate font-medium">{att.fileName}</span>
+                              </div>
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                            </a>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             );

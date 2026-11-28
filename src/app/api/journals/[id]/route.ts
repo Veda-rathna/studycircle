@@ -21,6 +21,10 @@ export async function GET(
   const journal = await prisma.studyJournal.findUnique({
     where: { id },
     include: {
+      attachments: {
+        select: { id: true, fileName: true, mimeType: true, sizeBytes: true },
+        orderBy: { createdAt: "asc" },
+      },
       lessons: {
         include: {
           lesson: {
@@ -66,6 +70,7 @@ export async function GET(
       additionalNotes: journal.additionalNotes,
       submittedAt: journal.submittedAt.toISOString(),
       canEdit: ageHours <= editWindowHours,
+      attachments: journal.attachments,
       lessons: journal.lessons.map((jl) => ({
         lessonId: jl.lessonId,
         title: jl.lesson.title,

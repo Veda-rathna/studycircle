@@ -58,6 +58,7 @@ export async function POST(request: Request) {
           username,
           passwordHash,
           role: invite.role,
+          groupId: invite.groupId,
           isActive: true,
         },
         select: {
@@ -66,6 +67,7 @@ export async function POST(request: Request) {
           email: true,
           username: true,
           role: true,
+          groupId: true,
         },
       });
 
