@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.git
+.env
+.env.*
+data
+.local-pgdata
+whatsapp-bot
+backups
+tmp
+coverage
+tests
+*.log

@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { jsPDF } from "jspdf";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -96,7 +95,8 @@ export function JournalHistoryClient({
     });
   }, [initialJournals, search, subjectFilter, statusFilter, dateFilter]);
 
-  function handleExportPdf() {
+  async function handleExportPdf() {
+    const { jsPDF } = await import("jspdf");
     const doc = new jsPDF({ unit: "pt", format: "a4" });
     let y = 44;
     const pageHeight = doc.internal.pageSize.getHeight();

@@ -17,7 +17,7 @@ const eslintConfig = [
       ".next/**",
       "node_modules/**",
       "whatsapp-bot/**",
-      "prisma/migrations/**",
+      "prisma/**",
       "tests/**",
     ],
   },

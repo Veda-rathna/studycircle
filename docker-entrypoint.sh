@@ -3,11 +3,11 @@ set -e
 
 mkdir -p /app/data
 
-echo "Applying SQLite schema migrations..."
-npx prisma migrate deploy || npx prisma db push --skip-generate
+echo "Applying SQLite migrations..."
+node prisma/migrate-sqlite.cjs
 
 echo "Running idempotent database seed..."
-npx tsx prisma/seed.ts
+node prisma/seed.cjs
 
 echo "Starting StudyCircle web application..."
 exec node server.js

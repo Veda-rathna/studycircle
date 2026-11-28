@@ -2,13 +2,7 @@ import { redirect } from "next/navigation";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import {
-  dateKeyToDbDate,
-  dbDateToDateKey,
-  getDateKeyInTimezone,
-  shiftDateKey,
-} from "@/lib/time";
-import { getLeaderboard } from "@/lib/leaderboard-service";
+import { getAdminOverviewData } from "@/lib/admin-overview-service";
 import { AdminConsoleClient } from "@/components/admin/admin-console-client";
 
 export const dynamic = "force-dynamic";
@@ -41,18 +35,8 @@ export default async function AdminPage() {
   if (!user) redirect("/login?callbackUrl=/admin");
   if (user.role !== Role.ADMIN) redirect("/dashboard");
 
-  const settings = await prisma.systemSettings.upsert({
-    where: { id: "default" },
-    update: {},
-    create: { id: "default" },
-  });
-
-  const timezone = settings.timezone || "Asia/Kolkata";
-  const todayKey = getDateKeyInTimezone(new Date(), timezone);
-  const todayDbDate = dateKeyToDbDate(todayKey);
-  const weekStartKey = shiftDateKey(todayKey, -6);
-
   const [
+    { settings, overview },
     allUsers,
     studyTotals,
     invites,
@@ -61,12 +45,8 @@ export default async function AdminPage() {
     whatsappConfig,
     whatsappLogs,
     whatsappStatus,
-    todayJournals,
-    weekJournals,
-    totalMinutesAgg,
-    totalLessonsCompleted,
-    leaderboard,
   ] = await Promise.all([
+    getAdminOverviewData(),
     prisma.user.findMany({
       orderBy: [{ role: "asc" }, { createdAt: "desc" }],
       select: {
@@ -125,107 +105,15 @@ export default async function AdminPage() {
       take: 30,
     }),
     fetchBotStatus(),
-    prisma.studyJournal.findMany({
-      where: { studyDate: todayDbDate },
-      select: { userId: true },
-    }),
-    prisma.studyJournal.findMany({
-      where: { studyDate: { gte: dateKeyToDbDate(weekStartKey) } },
-      select: {
-        userId: true,
-        studyDate: true,
-        totalStudyMinutes: true,
-        lessons: { select: { lessonId: true } },
-      },
-    }),
-    prisma.studyJournal.aggregate({ _sum: { totalStudyMinutes: true } }),
-    prisma.studentLessonProgress.count(),
-    getLeaderboard({ period: "all-time" }),
   ]);
 
   const minutesMap = new Map(
     studyTotals.map((t) => [t.userId, t._sum.totalStudyMinutes ?? 0])
   );
-  const studentsOnly = allUsers.filter((u) => u.role === Role.STUDENT);
-  const activeStudents = studentsOnly.filter((u) => u.isActive);
-  const submittedIds = new Set(todayJournals.map((j) => j.userId));
-  const notSubmittedToday = activeStudents
-    .filter((s) => !submittedIds.has(s.id))
-    .map((s) => ({
-      id: s.id,
-      name: s.name,
-      username: s.username,
-      currentStreak: s.currentStreak,
-    }));
-
-  const dayBuckets = new Map<
-    string,
-    { submissions: number; users: Set<string>; minutes: number; lessons: number }
-  >();
-  for (let i = 6; i >= 0; i--) {
-    const k = shiftDateKey(todayKey, -i);
-    dayBuckets.set(k, { submissions: 0, users: new Set(), minutes: 0, lessons: 0 });
-  }
-  for (const j of weekJournals) {
-    const k = dbDateToDateKey(j.studyDate);
-    const b = dayBuckets.get(k);
-    if (b) {
-      b.submissions += 1;
-      b.users.add(j.userId);
-      b.minutes += j.totalStudyMinutes;
-      b.lessons += j.lessons.length;
-    }
-  }
-
-  const totalActiveLessons = subjects
-    .filter((s) => s.isActive)
-    .reduce((sum, s) => sum + s.lessons.filter((l) => l.isActive).length, 0);
-
-  const totalStudyMinutes = totalMinutesAgg._sum.totalStudyMinutes ?? 0;
 
   return (
     <AdminConsoleClient
-      overview={{
-        todayKey,
-        summary: {
-          totalStudents: studentsOnly.length,
-          activeStudents: activeStudents.length,
-          todaySubmissionsCount: submittedIds.size,
-          notSubmittedCount: notSubmittedToday.length,
-          totalLessonsCompleted,
-          totalActiveLessons,
-          averageStudyHours:
-            activeStudents.length > 0
-              ? Number((totalStudyMinutes / 60 / activeStudents.length).toFixed(1))
-              : 0,
-          totalGroupHours: Number((totalStudyMinutes / 60).toFixed(1)),
-        },
-        notSubmittedToday,
-        weeklyActivity: Array.from(dayBuckets.entries()).map(([date, b]) => ({
-          date: date.slice(5),
-          fullDate: date,
-          activeStudents: b.users.size,
-          submissions: b.submissions,
-          hours: Number((b.minutes / 60).toFixed(1)),
-          lessonsLogged: b.lessons,
-          submissionRate:
-            activeStudents.length > 0
-              ? Math.round((b.users.size / activeStudents.length) * 100)
-              : 0,
-        })),
-        subjectPopularity: subjects
-          .filter((s) => s.isActive)
-          .map((s) => ({
-            subjectId: s.id,
-            subjectName: s.name,
-            totalLessons: s.lessons.filter((l) => l.isActive).length,
-            totalStudyLogs: s.lessons.reduce(
-              (sum, l) => sum + l._count.journalLessons,
-              0
-            ),
-          })),
-        leaderboard: leaderboard.entries,
-      }}
+      overview={overview}
       users={allUsers.map((u) => ({
         id: u.id,
         name: u.name,
