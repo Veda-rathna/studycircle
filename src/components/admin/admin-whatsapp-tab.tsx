@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/input";
+import { Input, Label, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { extractFormattedPasteText } from "@/lib/whatsapp-format";
 
 export interface WhatsAppConfigPayload {
   groupId: string | null;
@@ -200,15 +201,63 @@ export function AdminWhatsAppTab({
               </div>
             )}
 
-            {/* Manual Test & Trigger */}
+            {/* Manual Message & Trigger */}
             <div className="space-y-3 pt-2 border-t border-border/60">
-              <Label>Send Manual Test Message</Label>
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Optional custom test text..."
-                  value={testMessage}
-                  onChange={(e) => setTestMessage(e.target.value)}
-                />
+              <div className="space-y-1">
+                <Label htmlFor="manual-whatsapp-message">Send manual message</Label>
+                <p className="text-xs text-muted-foreground">
+                  Supports multi-line announcements, indentation, and WhatsApp formatting (
+                  <code className="font-mono">*bold*</code>,{" "}
+                  <code className="font-mono">_italic_</code>,{" "}
+                  <code className="font-mono">~strike~</code>). Leave empty to send the default connection test.
+                </p>
+              </div>
+              <Textarea
+                id="manual-whatsapp-message"
+                rows={7}
+                className="min-h-[176px] resize-y whitespace-pre-wrap leading-relaxed"
+                placeholder={"Paste or write a formatted message for your WhatsApp group...\n\nLine breaks, spacing, bullets, and pasted rich-text formatting are preserved."}
+                value={testMessage}
+                onChange={(e) => setTestMessage(e.target.value)}
+                onPaste={(e) => {
+                  const html = e.clipboardData.getData("text/html");
+                  const plain = e.clipboardData.getData("text/plain");
+                  const converted = extractFormattedPasteText(plain, html);
+                  if (converted === null) return;
+
+                  e.preventDefault();
+                  const el = e.currentTarget;
+                  const start = el.selectionStart ?? testMessage.length;
+                  const end = el.selectionEnd ?? testMessage.length;
+                  const nextValue =
+                    testMessage.slice(0, start) +
+                    converted +
+                    testMessage.slice(end);
+                  setTestMessage(nextValue);
+
+                  const nextCaret = start + converted.length;
+                  requestAnimationFrame(() => {
+                    el.selectionStart = nextCaret;
+                    el.selectionEnd = nextCaret;
+                  });
+                }}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3 text-[11px] font-mono text-muted-foreground">
+                  <span>
+                    {testMessage.length} chars ·{" "}
+                    {testMessage ? testMessage.split(/\r\n?|\n/).length : 0} lines
+                  </span>
+                  {testMessage.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setTestMessage("")}
+                      className="font-sans text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
                 <Button
                   type="button"
                   onClick={() => triggerBotAction("send_test", { message: testMessage })}
@@ -219,11 +268,11 @@ export function AdminWhatsAppTab({
                   ) : (
                     <Send className="h-4 w-4" />
                   )}
-                  Send
+                  Send message
                 </Button>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 pt-1">
                 <Button
                   type="button"
                   size="sm"

@@ -415,9 +415,13 @@ function startControlServer() {
         res.end(JSON.stringify({ error: "No WhatsApp group ID configured." }));
         return;
       }
+      const normalizedMessage =
+        typeof body.message === "string"
+          ? body.message.replace(/\r\n?/g, "\n")
+          : "";
       const customText =
-        typeof body.message === "string" && body.message.trim()
-          ? body.message.trim()
+        normalizedMessage.trim().length > 0
+          ? normalizedMessage
           : `✅ StudyCircle Test Message\n\nWhatsApp bot connection verified. Daily logger link:\n${(
               data?.config.appBaseUrl || "http://localhost:3000"
             ).replace(/\/+$/, "")}/daily-log`;

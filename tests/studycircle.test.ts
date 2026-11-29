@@ -12,6 +12,10 @@ import {
   buildFollowupReminderMessage,
   buildDailySummaryMessage,
 } from "../whatsapp-bot/src/messages";
+import {
+  extractFormattedPasteText,
+  normalizeManualWhatsAppMessage,
+} from "../src/lib/whatsapp-format";
 
 const testDbPath = path.resolve(__dirname, "../tmp-test-studycircle.db");
 const testDbUrl = `file:${testDbPath}`;
@@ -428,5 +432,26 @@ describe("StudyCircle SQLite Database & Logic Verification", () => {
     await expect(
       saveUploadedFile({ userId: charlie.id, file: badFile })
     ).rejects.toThrow(/Unsupported file type/);
+  });
+
+  it("preserves multi-line WhatsApp manual message spacing and converts rich HTML paste formatting", () => {
+    expect(normalizeManualWhatsAppMessage("   \r\n  ")).toBe("");
+
+    const indented = "  *Schedule Update*\r\n\r\n  • Pharmacology at 8 PM\r\n  • _Quiz review_";
+    expect(normalizeManualWhatsAppMessage(indented)).toBe(
+      "  *Schedule Update*\n\n  • Pharmacology at 8 PM\n  • _Quiz review_"
+    );
+
+    const richHtml =
+      '<p><strong>Today\'s Focus</strong></p><p>Review <em>cardiac cycle</em> and <del>old</del> new notes.</p><ul><li>Read <b>Chapter 4</b></li><li>Solve 20 MCQs</li></ul>';
+    const richPlain = "Today's Focus\nReview cardiac cycle and old new notes.\nRead Chapter 4\nSolve 20 MCQs";
+    expect(extractFormattedPasteText(richPlain, richHtml)).toBe(
+      "*Today's Focus*\nReview _cardiac cycle_ and ~old~ new notes.\n\n• Read *Chapter 4*\n• Solve 20 MCQs"
+    );
+
+    // Existing WhatsApp markdown in plain text is not double-wrapped
+    expect(
+      extractFormattedPasteText("*Already bold* text", "<p><b>Already bold</b> text</p>")
+    ).toBeNull();
   });
 });

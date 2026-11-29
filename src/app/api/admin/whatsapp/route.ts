@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiAdmin } from "@/lib/auth";
 import { whatsappConfigSchema } from "@/lib/validations";
+import { normalizeManualWhatsAppMessage } from "@/lib/whatsapp-format";
 
 export const dynamic = "force-dynamic";
 
@@ -141,7 +142,10 @@ export async function POST(request: Request) {
   const action = body?.action as string;
 
   if (action === "send_test") {
-    const message = typeof body?.message === "string" ? body.message.trim() : "";
+    const message =
+      typeof body?.message === "string"
+        ? normalizeManualWhatsAppMessage(body.message)
+        : "";
     const res = await queryBot("/send-test", {
       method: "POST",
       body: { message },
